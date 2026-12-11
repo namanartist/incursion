@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { soundEngine } from '@/audio/SoundEngine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CinematicInitializer } from '@/components/initializer/CinematicInitializer';
 import { DoomRunner } from '@/components/game/DoomRunner';
@@ -40,8 +41,24 @@ export function App() {
       .catch(() => {});
   }, [setEventConfig, setWebglSupported]);
 
+  useEffect(() => {
+    soundEngine.setPhase(phase);
+  }, [phase]);
+
+  useEffect(() => {
+    const activate = () => {
+      if (!useIncursionStore.getState().audioMuted) soundEngine.unlock();
+    };
+    window.addEventListener('pointerdown', activate);
+    window.addEventListener('keydown', activate);
+    return () => {
+      window.removeEventListener('pointerdown', activate);
+      window.removeEventListener('keydown', activate);
+    };
+  }, []);
+
   return (
-    <div className="relative isolate min-h-screen bg-[#050708] text-[#f1f5f9]">
+    <div data-incursion-theme={theme} className="relative isolate min-h-screen bg-[#050708] text-[#f1f5f9]">
       <CustomReticle />
 
       {/* Dimensional Theme Transition Shockwave */}
@@ -50,11 +67,11 @@ export function App() {
           <div
             className="theme-shockwave h-64 w-64 rounded-full border-4"
             style={{
-              borderColor: theme === 'doomsday' ? '#f59e0b' : '#18ff82',
+              borderColor: theme === 'doomsday' ? '#18ff82' : '#b89b5e',
               boxShadow:
                 theme === 'doomsday'
-                  ? '0 0 120px #f59e0b, inset 0 0 60px #f59e0b'
-                  : '0 0 120px #18ff82, inset 0 0 60px #18ff82',
+                  ? '0 0 120px #18ff82, inset 0 0 60px #18ff82'
+                  : '0 0 120px #b89b5e, inset 0 0 60px #b89b5e',
             }}
           />
         </div>

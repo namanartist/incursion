@@ -2,9 +2,10 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private ambientGain: GainNode | null = null;
-  private ambientOsc1: OscillatorNode | null = null;
-  private ambientOsc2: OscillatorNode | null = null;
-  private ambientFilter: BiquadFilterNode | null = null;
+  private nextBeat = 0;
+  private beat = 0;
+  private intensity = 0.55;
+  private noiseBuffer: AudioBuffer | null = null;
   private initialized = false;
   private muted = false;
   private volume = 0.45;
@@ -20,7 +21,12 @@ class SoundEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.muted ? 0 : this.volume;
-      this.masterGain.connect(this.ctx.destination);
+      const limiter = this.ctx.createDynamicsCompressor();
+      limiter.threshold.value = -15;
+      limiter.knee.value = 22;
+      limiter.ratio.value = 6;
+      this.masterGain.connect(limiter);
+      limiter.connect(this.ctx.destination);
       this.initialized = true;
     }
     if (this.ctx.state === 'suspended') {
@@ -34,12 +40,10 @@ class SoundEngine {
   public unlock(): boolean {
     const ctx = this.ensureContext();
     if (!ctx) return false;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-    if (!this.ambientRunning && !this.muted) {
-      this.startAmbient();
-    }
+    if (ctx.state === 'running' && !this.muted) this.startAmbient();
+    else if (!this.muted) void ctx.resume().then(() => {
+      if (!this.muted && ctx.state === 'running') this.startAmbient();
+    }).catch(() => {});
     return ctx.state === 'running';
   }
 
@@ -73,44 +77,119 @@ class SoundEngine {
     };
   }
 
+  // Original "Sovereign Protocol" score; synthesized locally, no licensed recording.
+  public setPhase(phase: string) {
+    this.intensity = phase === 'game' ? 0.78 : phase === 'transition' ? 1 : phase === 'experience' ? 0.52 : 0.38;
+    if (this.ctx && this.ambientGain) {
+      this.ambientGain.gain.setTargetAtTime(0.55 + this.intensity * 0.35, this.ctx.currentTime, 0.7);
+    }
+  }
+
+  private voice(midi: number, time: number, duration: number, level: number, type: OscillatorType, cutoff: number, attack = 0.04) {
+    const ctx = this.ctx;
+    if (!ctx || !this.ambientGain) return;
+    const oscillator = ctx.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    filter.Q.value = 0.6;
+    const envelope = ctx.createGain();
+    envelope.gain.setValueAtTime(0.0001, time);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), time + attack);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    oscillator.connect(filter);
+    filter.connect(envelope);
+    envelope.connect(this.ambientGain);
+    oscillator.start(time);
+    oscillator.stop(time + duration + 0.02);
+  }
+
+  private impact(time: number, strength: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.ambientGain) return;
+    const kick = ctx.createOscillator();
+    const gain = ctx.createGain();
+    kick.frequency.setValueAtTime(95, time);
+    kick.frequency.exponentialRampToValueAtTime(35, time + 0.36);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(strength, time + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.55);
+    kick.connect(gain);
+    gain.connect(this.ambientGain);
+    kick.start(time);
+    kick.stop(time + 0.57);
+    if (!this.noiseBuffer) {
+      this.noiseBuffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.8), ctx.sampleRate);
+      const samples = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 340;
+    filter.Q.value = 0.7;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, time);
+    ng.gain.linearRampToValueAtTime(strength * 0.38, time + 0.012);
+    ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.62);
+    noise.connect(filter);
+    filter.connect(ng);
+    ng.connect(this.ambientGain);
+    noise.start(time);
+    noise.stop(time + 0.65);
+  }
+
+  private scheduleScore() {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (this.nextBeat < ctx.currentTime) this.nextBeat = ctx.currentTime + 0.035;
+    const step = 60 / 76 / 2;
+    const chords = [[38, 45, 53, 57], [34, 41, 50, 53], [31, 38, 46, 50], [33, 40, 49, 55],
+                    [38, 45, 53, 57], [36, 43, 51, 55], [34, 41, 50, 53], [33, 40, 49, 55]];
+    while (this.nextBeat < ctx.currentTime + 0.16) {
+      const t = this.nextBeat;
+      const position = this.beat % 8;
+      const bar = Math.floor(this.beat / 8) % chords.length;
+      const chord = chords[bar];
+      const power = this.intensity;
+      if (!this.muted) {
+        if (position === 0) {
+          this.voice(chord[0] - 12, t, step * 8.6, 0.12, 'sine', 130, 0.45);
+          chord.forEach((note, i) => {
+            this.voice(note, t, step * 8.5, 0.035 + power * 0.02, 'triangle', 420 + i * 140, 0.58);
+            if (i > 0) this.voice(note + 12, t, step * 8.2, 0.013, 'sawtooth', 550, 0.85);
+          });
+          this.impact(t, 0.1 + power * 0.1);
+        }
+        if (position === 4 || (power > 0.7 && position === 7)) this.impact(t, 0.07 + power * 0.07);
+        if (position % 2 === 0 || power > 0.7) {
+          const note = chord[position === 6 ? 1 : 0] + 12;
+          this.voice(note, t, 0.32, 0.035 + power * 0.035, 'triangle', 800, 0.018);
+        }
+        if ((bar === 2 || bar === 6) && position === 2) {
+          this.voice(chord[2] + 12, t, step * 5.7, 0.034, 'triangle', 1100, 0.28);
+          this.voice(chord[3] + 12, t, step * 5.7, 0.018, 'sine', 1500, 0.48);
+        }
+      }
+      this.beat = (this.beat + 1) % 64;
+      this.nextBeat += step;
+    }
+  }
+
   public startAmbient() {
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.ambientRunning) return;
-    if (ctx.state === 'suspended') return;
-
-    this.ambientFilter = ctx.createBiquadFilter();
-    this.ambientFilter.type = 'lowpass';
-    this.ambientFilter.frequency.value = 125;
-    this.ambientFilter.Q.value = 2.4;
-
+    if (!ctx || !this.masterGain || this.ambientRunning || ctx.state !== 'running' || this.muted) return;
     this.ambientGain = ctx.createGain();
-    this.ambientGain.gain.value = 0.001;
-
-    this.ambientOsc1 = ctx.createOscillator();
-    this.ambientOsc1.type = 'sawtooth';
-    this.ambientOsc1.frequency.value = 41.2; // Low E1 cinematic drone
-
-    this.ambientOsc2 = ctx.createOscillator();
-    this.ambientOsc2.type = 'triangle';
-    this.ambientOsc2.frequency.value = 61.7; // Fifth harmonic
-
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.14;
-    lfoGain.gain.value = 45;
-    lfo.connect(lfoGain);
-    lfoGain.connect(this.ambientFilter.frequency);
-
-    this.ambientOsc1.connect(this.ambientFilter);
-    this.ambientOsc2.connect(this.ambientFilter);
-    this.ambientFilter.connect(this.ambientGain);
+    this.ambientGain.gain.setValueAtTime(0.001, ctx.currentTime);
+    this.ambientGain.gain.linearRampToValueAtTime(0.55 + this.intensity * 0.35, ctx.currentTime + 1.8);
     this.ambientGain.connect(this.masterGain);
-
-    this.ambientOsc1.start();
-    this.ambientOsc2.start();
-    lfo.start();
-    this.ambientGain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 2.0);
+    this.nextBeat = ctx.currentTime + 0.06;
     this.ambientRunning = true;
+    this.scheduleScore();
+    window.setInterval(() => this.scheduleScore(), 60);
   }
 
   public playInitPulse(stepIndex = 0) {

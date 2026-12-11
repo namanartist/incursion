@@ -37,7 +37,7 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
 
   const heroAccent = '#c0ef94';
   const energyGlow = '#18ff82';
-  const goldTrim = '#b89b5e';
+  const goldTrim = '#c2a56d';
   const heroImageUrl = getCharacterImage('home');
   const syncPercent = String(Math.round(Math.max(0, Math.min(1, scrollProgress)) * 100)).padStart(2, '0');
 
@@ -181,7 +181,7 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
                   alt="Doctor Doom — Sovereign Incursion Core"
                   className="h-full w-full object-cover object-top transition-all duration-700"
                   style={{
-                    filter: 'contrast(1.08) saturate(1.12)',
+                    filter: 'contrast(1.17) saturate(0.87)',
                   }}
                 />
               ) : (
@@ -221,6 +221,7 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
           }}
         />
 
+        <div aria-hidden="true" className="sovereign-atmosphere" />
         {/* Top-Right Reality Synchronization Readout */}
         <div
           aria-hidden="true"
@@ -257,17 +258,17 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
 
             <div className="mb-2.5 inline-flex items-center gap-2.5 text-[9px] sm:text-[11px] font-bold tracking-[0.35em] text-[#e2ebdf] uppercase">
               <span className="hidden sm:inline-block h-px w-8" style={{ backgroundColor: heroAccent }} />
-              <span>THE DOOMSDAY EVENT</span>
+              <span>DOOMSDAY // THE INCURSION PROTOCOL</span>
               <span className="hidden sm:inline-block h-px w-8" style={{ backgroundColor: heroAccent }} />
             </div>
 
             <h1
-              className="my-0 mb-3 sm:mb-[18px] whitespace-nowrap font-black uppercase leading-[0.84] tracking-[-0.045em] drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+              className="sovereign-title my-0 mb-3 sm:mb-[18px] whitespace-nowrap font-black uppercase leading-[0.84] tracking-[-0.045em] drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
               style={{
                 fontFamily: "Impact, 'Arial Black', Arial, sans-serif",
                 fontSize: 'clamp(46px, 9.4vw, 158px)',
                 backgroundImage:
-                  'linear-gradient(180deg, #fffef2, #bfcab8 55%, #7a8b7a 58%, #eff3e9)',
+                  'linear-gradient(180deg, #fafff7 0%, #bdcfc1 42%, #52685a 49%, #e5f1e7 73%, #8ca294 100%)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',

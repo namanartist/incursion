@@ -63,7 +63,7 @@ interface IncursionState {
 
 export const useIncursionStore = create<IncursionState>((set, get) => ({
   phase: 'initializing',
-  theme: 'multiverse',
+  theme: 'doomsday',
   themeShockwaveActive: false,
   activeChapter: 'home',
   scrollProgress: 0,

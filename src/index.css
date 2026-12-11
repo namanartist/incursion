@@ -147,3 +147,38 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Sovereign edition: oxidized metal, emerald energy and restrained gold. */
+[data-incursion-theme="doomsday"] {
+  --inc-accent: #18ff82;
+  --inc-surface: rgba(5, 16, 12, 0.86);
+  --inc-gold: #c2a56d;
+}
+[data-incursion-theme="doomsday"] .liquid-glass {
+  background: linear-gradient(132deg, rgba(14, 31, 23, .87), rgba(3, 8, 6, .96) 65%, rgba(20, 25, 18, .86));
+  border-color: rgba(140, 196, 163, .25);
+  box-shadow: inset 0 1px 0 rgba(226, 247, 233, .16), inset 0 -1px 0 rgba(184,155,94,.18), 0 18px 55px #0009;
+}
+[data-incursion-theme="doomsday"] .metallic-text {
+  background-image: linear-gradient(180deg,#f5fff8 0%,#a4b7ad 44%,#43564a 49%,#dce8de 75%,#81968b 100%);
+}
+[data-incursion-theme="doomsday"] ::selection { background: #b9edaa; color: #04130b; }
+.sovereign-atmosphere {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 77% 48%, #1caf5720, transparent 51%), linear-gradient(115deg,transparent 49%,#c7a86a15 50%,transparent 51%);
+  z-index: 3;
+}
+.sovereign-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: repeating-linear-gradient(112deg,transparent 0 110px,#85e5a70c 111px,transparent 113px 210px);
+  mask-image: radial-gradient(ellipse at 72% 50%,black,transparent 63%);
+  animation: sovereign-drift 18s linear infinite;
+}
+@keyframes sovereign-drift { from { transform: translate3d(-4%,3%,0); } to { transform: translate3d(4%,-3%,0); } }
+.sovereign-title { filter: drop-shadow(0 6px 25px #020b07) drop-shadow(0 0 24px #42d77b38); }
+@media (prefers-reduced-motion: reduce) { .sovereign-atmosphere::before { animation: none; } }
