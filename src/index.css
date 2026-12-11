@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --inc-bg: #050708;
+  --inc-surface: rgba(9, 18, 14, 0.72);
+  --inc-accent: #18ff82;
+  --inc-silver: #c7d0d9;
+  --inc-gold: #b89b5e;
+  --inc-titanium: #f1f5f9;
+}
+
+html,
+body {
+  background-color: #050708;
+  color: #f1f5f9;
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(24, 255, 130, 0.35) #050708;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050708;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(24, 255, 130, 0.45), rgba(184, 155, 94, 0.45));
+}
+
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(12, 22, 18, 0.72) 0%,
+    rgba(5, 7, 8, 0.84) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(199, 208, 217, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(241, 245, 249, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.metallic-text {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #d5dde5 42%,
+    #7f8b96 72%,
+    #e2e8f0 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-metallic-text {
+  background: linear-gradient(180deg, #f3e5ab 0%, #b89b5e 55%, #6e592f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.scanline-overlay {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(24, 255, 130, 0.025) 0px,
+    rgba(24, 255, 130, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.cinematic-vignette {
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 35%,
+    rgba(5, 7, 8, 0.55) 75%,
+    rgba(2, 3, 4, 0.92) 100%
+  );
+}
+
+@keyframes shockwavePulse {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(3.6);
+    opacity: 0;
+  }
+}
+
+.theme-shockwave {
+  animation: shockwavePulse 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes charSpinCW {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes charSpinCCW {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes charEnergyPulse {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.char-spin-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: charSpinCW 24s linear infinite;
+}
+
+.char-spin-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: charSpinCCW 19s linear infinite;
+}
+
+.char-energy {
+  animation: charEnergyPulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

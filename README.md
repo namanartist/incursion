@@ -14,7 +14,7 @@ An interactive 3D WebGL multiverse hackathon website built with **React, TypeScr
    - Full-screen high-DPI HTML5 Canvas endless runner with articulated Doctor Doom running/jumping/ducking/cape physics, parallax Latverian spires, colliding planets, ground spikes, monoliths, and patrol drones.
    - First collision automatically triggers the **10-step Cinematic Portal Transition** (`src/components/scene/TransitionSequence.tsx`), with a discreet `SKIP TO MULTIVERSE` button for accessibility.
 3. **Continuous Scroll-Controlled 3D Multiverse (`src/components/three/MultiverseCanvas.tsx` + `src/components/sections/MultiverseJourney.tsx`)**
-   - `Lenis` + `GSAP ScrollTrigger` map scroll directly to a 3D `CatmullRomCurve3` camera flight through 11 Marvel character-themed universes:
+   - `Lenis` + `GSAP ScrollTrigger` map scroll directly to a 3D `CatmullRomCurve3` camera flight through 11 Marvel character-themed universes using character portraits (`src/assets/characters/`):
      - **Home** (Doctor Doom) · **About** (Doctor Strange) · **Tracks** (Iron Man) · **Timeline** (Loki) · **Teams** (Black Widow) · **Rules** (Captain America) · **Mentors** (Scarlet Witch) · **Prizes** (Black Panther) · **Sponsors** (Thor) · **FAQ** (Vision) · **Register & Contact** (Captain Marvel).
 4. **Multiverse Theme Switcher**
    - Defaults to **DOOMSDAY** mode on first visit. Toggle to **MULTIVERSE** mode anytime in the navigation bar to trigger a dimensional shockwave and transform 3D lighting, fog, shaders, and HUD accents.
