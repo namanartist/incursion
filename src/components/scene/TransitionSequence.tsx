@@ -1,3 +1,4 @@
+import {watchContext} from '@/components/three/contextGuard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -159,7 +160,7 @@ export function TransitionSequence() {
   return (
     <div className="fixed inset-0 z-40 bg-[#040706]">
       {webglSupported ? (
-        <Canvas dpr={quality === 'high' ? [1,1.4] : [0.8,1]} gl={{antialias:quality==='high',powerPreference:'low-power'}} onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();setWebglSupported(false);},{once:true});}} camera={{ position: [0, 1.4, 6.4], fov: 46 }}>
+        <Canvas dpr={quality === 'high' ? [1,1.4] : [0.8,1]} gl={{antialias:quality==='high',powerPreference:'low-power'}} onCreated={({gl})=>{watchContext(gl.domElement, 'transition');}} camera={{ position: [0, 1.4, 6.4], fov: 46 }}>
           <Transition3DStage progress={progress} />
         </Canvas>
       ) : (

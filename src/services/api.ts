@@ -98,6 +98,7 @@ export async function saveEventConfig(
     writeLocal(LOCAL_CONFIG_KEY, config);
     return { ok: true };
   } catch {
+    if (import.meta.env.PROD) return { ok: false, error: 'Configuration service unavailable. Changes were not published.' };
     writeLocal(LOCAL_CONFIG_KEY, config);
     return { ok: true };
   }
@@ -110,11 +111,10 @@ export async function verifyAdminPasscode(passcode: string): Promise<boolean> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ passcode }),
     });
-    if (res.ok) return true;
-    return false;
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return false;
+    return (await res.json())?.ok === true;
   } catch {
-    // Offline static fallback matches local dev passcode
-    return passcode === 'DOOMSDAY-ADMIN';
+    return import.meta.env.DEV && passcode === 'DOOMSDAY-ADMIN';
   }
 }
 
@@ -173,8 +173,10 @@ export async function submitRegistration(
     if (!res.ok) {
       return { ok: false, error: json.error || 'Registration failed.' };
     }
+    if (!json?.registration?.confirmationCode) return {ok:false,error:'Registration service did not return a confirmation.'};
     return { ok: true, registration: json.registration as RegistrationRecord };
   } catch {
+    if (import.meta.env.PROD) return { ok: false, error: 'Registration service unavailable. Your registration was not confirmed. Please retry or contact the organizers.' };
     const record: RegistrationRecord = {
       ...payload,
       id: crypto.randomUUID(),
@@ -219,8 +221,9 @@ export async function updateRegistrationStatus(
       },
       body: JSON.stringify({ status }),
     });
-    if (res.ok) return true;
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) return (await res.json())?.ok === true;
   } catch {
+    if (import.meta.env.PROD) return false;
     const list = readLocal<RegistrationRecord[]>(LOCAL_REGS_KEY, []);
     const updated = list.map((item) => (item.id === id ? { ...item, status } : item));
     writeLocal(LOCAL_REGS_KEY, updated);
@@ -257,9 +260,10 @@ export async function submitContact(
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!res.ok) return { ok: false, error: json.error || 'Submission failed.' };
+    if (!res.ok || json?.ok !== true) return { ok: false, error: json.error || 'Submission failed.' };
     return { ok: true };
   } catch {
+    if (import.meta.env.PROD) return { ok: false, error: 'Message could not be delivered. Please email the organizers directly.' };
     const existing = readLocal<ContactSubmission[]>(LOCAL_CONTACTS_KEY, []);
     writeLocal(LOCAL_CONTACTS_KEY, [
       { ...payload, id: crypto.randomUUID(), createdAt: new Date().toISOString() },

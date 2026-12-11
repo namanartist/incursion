@@ -1,4 +1,5 @@
-import { useMemo, useRef } from 'react';
+import {watchContext} from '@/components/three/contextGuard';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CHAPTER_METADATA } from '@/data/defaultEventData';
@@ -541,6 +542,11 @@ export function MultiverseCanvas() {
   const setWebglSupported = useIncursionStore((s) => s.setWebglSupported);
   const mouseRef = useRef({ x: 0, y: 0 });
 
+  useEffect(() => {
+    const move = (e: PointerEvent) => { if(e.pointerType === 'mouse') { mouseRef.current.x = e.clientX / window.innerWidth * 2 - 1; mouseRef.current.y = 1 - e.clientY / window.innerHeight * 2; } };
+    window.addEventListener('pointermove', move, {passive:true});
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
   const dpr: [number, number] =
     quality === 'high' ? [1, 1.4] : [0.7, 1];
 
@@ -561,18 +567,14 @@ export function MultiverseCanvas() {
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0"
-      onPointerMove={(e) => {
-        mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
-      }}
     >
       <Canvas
         dpr={dpr}
         gl={{ antialias: quality === 'high', powerPreference: 'low-power' }}
-        camera={{ position: [0, 1.8, 9.2], fov: 46, near: 0.1, far: 140 }}
+        camera={{ position: [0, 1.8, 9.2], fov: 46, near: 0.1, far: 240 }}
         onCreated={({ gl }) => {
           if (!gl.getContext()) setWebglSupported(false);
-          gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); setWebglSupported(false); }, {once:true});
+          watchContext(gl.domElement, 'experience');
         }}
       >
         <MultiverseWorld mouseRef={mouseRef} />

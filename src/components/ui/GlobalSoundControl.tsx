@@ -8,15 +8,16 @@ export function GlobalSoundControl(){
  const setMuted=useIncursionStore(s=>s.setAudioMuted);
  const setUnlocked=useIncursionStore(s=>s.setAudioUnlocked);
  const [playing,setPlaying]=useState(false);
+ const [pending,setPending]=useState(false);
  useEffect(()=>{
-   const sync=()=>{const running=soundEngine.getState().running;setPlaying(running);setUnlocked(running);};
+   const sync=()=>{const state=soundEngine.getState();setPlaying(state.running);setPending(state.pending);setUnlocked(state.running);};
    sync();
    window.addEventListener('incursion-audio-state',sync);
    return ()=>window.removeEventListener('incursion-audio-state',sync);
  },[setUnlocked]);
  const enabled=playing && !muted;
- return <button type="button" data-phase={phase} className="inc-global-audio" aria-label={enabled?'Mute background music':'Enable background music'} onPointerUp={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setMuted(enabled);soundEngine.setMuted(enabled);}}>
+ return <button type="button" data-audio-control data-phase={phase} className="inc-global-audio" aria-label={enabled?'Mute background music':'Enable background music'} onPointerUp={e=>e.stopPropagation()} onTouchEnd={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setMuted(soundEngine.toggle());}}>
  {enabled?<Volume2 size={15}/>:<VolumeX size={15}/>}
- {enabled?'DOOMSDAY SOUND':'ENABLE SOUND'}
+ {enabled?'DOOMSDAY SOUND':pending?'CONNECTING AUDIO':'ENABLE SOUND'}
  </button>;
 }

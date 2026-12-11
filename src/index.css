@@ -197,3 +197,5 @@ body {
 
 .inc-global-audio { position: fixed; z-index: 100; bottom: max(12px,env(safe-area-inset-bottom)); right: 12px; display:flex; align-items:center; gap:7px; padding:9px 12px; background:#06140ef2; color:#c0ef94; border:1px solid #18ff8266; font:600 10px monospace; letter-spacing:.12em; box-shadow:0 0 16px #18ff8220; }
 .inc-global-audio[data-phase="game"] { right:50%; transform:translateX(50%); bottom: max(72px,calc(env(safe-area-inset-bottom) + 62px)); }
+
+@media(max-width:640px){ .inc-global-audio[data-phase="experience"] { bottom:max(8px,env(safe-area-inset-bottom)); right:8px; font-size:9px; padding:7px 9px; } }

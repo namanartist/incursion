@@ -13,6 +13,7 @@ const HighPortal = lazy(() => import('@/components/scene/TransitionSequence').th
 import { FastPortal } from '@/components/scene/FastPortal';
 import { GraphicsBoundary } from '@/components/three/GraphicsBoundary';
 import { GlobalSoundControl } from '@/components/ui/GlobalSoundControl';
+import { AppErrorBoundary } from '@/components/ui/AppErrorBoundary';
 
 export function App() {
   const phase = useIncursionStore((s) => s.phase);
@@ -50,7 +51,7 @@ export function App() {
     if (quality === 'low') return;
     try {
       const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      const gl = canvas.getContext('webgl2', {powerPreference:'low-power'});
       setWebglSupported(Boolean(gl));
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     } catch { setWebglSupported(false); }
@@ -61,7 +62,8 @@ export function App() {
   }, [phase]);
 
   useEffect(() => {
-    const activate = () => {
+    const activate = (event?: Event) => {
+      if (event?.target instanceof Element && event.target.closest('[data-audio-control]')) return;
       if (!useIncursionStore.getState().audioMuted) soundEngine.unlock();
     };
     window.addEventListener('pointerup', activate);
@@ -102,6 +104,7 @@ export function App() {
         </div>
       )}
 
+      <AppErrorBoundary>
       <Suspense fallback={<div className="inc-fast-loading" role="status">ENTERING INCURSION</div>}>
       <AnimatePresence mode="sync">
         {/* Phase 1: Full-Screen Cinematic System Initializer (Nav Hidden) */}
@@ -156,6 +159,7 @@ export function App() {
         )}
       </AnimatePresence>
       </Suspense>
+      </AppErrorBoundary>
     </div>
   );
 }

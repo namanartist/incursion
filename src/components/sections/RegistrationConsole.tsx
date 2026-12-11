@@ -423,16 +423,22 @@ export function ContactRelay({ accent }: { accent: string }) {
   const [subject, setSubject] = useState('Track & Eligibility Query');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+    setSending(true);
+    setSendError('');
     const res = await submitContact({ name, email, subject, message });
+    setSending(false);
     if (res.ok) {
       setSent(true);
       setName('');
       setEmail('');
       setMessage('');
-    }
+    } else setSendError(res.error || 'Could not deliver your message.');
   };
 
   return (
@@ -523,8 +529,9 @@ export function ContactRelay({ accent }: { accent: string }) {
               placeholder="Your message or partnership inquiry..."
               className="w-full border border-[#c7d0d9]/20 bg-[#050708]/80 px-3.5 py-2.5 text-sm text-[#f1f5f9] focus:border-[#18ff82] focus:outline-none"
             />
-            <MagneticButton type="submit" accentColor={accent}>
-              SEND DISPATCH
+            {sendError && <p role="alert" className="text-sm text-red-300">{sendError}</p>}
+            <MagneticButton type="submit" accentColor={accent} disabled={sending}>
+              {sending?'SENDING...':'SEND DISPATCH'}
             </MagneticButton>
           </form>
         )}

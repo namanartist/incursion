@@ -62,7 +62,7 @@ export function AdminDashboard() {
     setAuthError('');
     const ok = await verifyAdminPasscode(passcode);
     if (!ok) {
-      setAuthError('Invalid command passcode. Local default: DOOMSDAY-ADMIN');
+      setAuthError('Invalid command passcode or admin service unavailable.');
       return;
     }
     setAuthenticated(true);

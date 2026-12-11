@@ -43,6 +43,9 @@ export function CinematicInitializer() {
   useEffect(() => {
     let active = true;
     let current = 0;
+    let lastMessage = 0;
+    let glitchTimer = 0;
+    let exitTimer = 0;
 
     const stepMs = 40;
     const timer = window.setInterval(() => {
@@ -54,23 +57,23 @@ export function CinematicInitializer() {
         BOOT_MESSAGES.length - 1,
         Math.floor((current / 100) * BOOT_MESSAGES.length)
       );
-      setMessageIdx((prev) => {
-        if (prev !== nextIdx) {
-          soundEngine.playInitPulse(nextIdx);
-          if (nextIdx === 2 || nextIdx === 4) {
-            setGlitch(true);
-            window.setTimeout(() => setGlitch(false), 180);
-          }
+      if (lastMessage !== nextIdx) {
+        lastMessage = nextIdx;
+        setMessageIdx(nextIdx);
+        soundEngine.playInitPulse(nextIdx);
+        if (nextIdx === 2 || nextIdx === 4) {
+          setGlitch(true);
+          window.clearTimeout(glitchTimer);
+          glitchTimer = window.setTimeout(() => setGlitch(false), 180);
         }
-        return nextIdx;
-      });
+      }
 
       if (current >= 100) {
         window.clearInterval(timer);
         soundEngine.playMechanicalLatch();
         setExiting(true);
-        window.setTimeout(() => {
-          if (active) setPhase('game');
+        exitTimer = window.setTimeout(() => {
+          if (active && useIncursionStore.getState().phase === 'initializing') setPhase('game');
         }, reducedMotion ? 80 : 140);
       }
     }, stepMs);
@@ -78,13 +81,13 @@ export function CinematicInitializer() {
     return () => {
       active = false;
       window.clearInterval(timer);
+      window.clearTimeout(glitchTimer);
+      window.clearTimeout(exitTimer);
     };
   }, [reducedMotion, setPhase]);
 
   const handleAudioToggle = () => {
-    const next = soundEngine.getState().running && !audioMuted;
-    setAudioMuted(next);
-    soundEngine.setMuted(next);
+    setAudioMuted(soundEngine.toggle());
   };
 
   return (
@@ -120,6 +123,7 @@ export function CinematicInitializer() {
 
         <button
           type="button"
+          data-audio-control
           onClick={(e) => {
             e.stopPropagation();
             handleAudioToggle();

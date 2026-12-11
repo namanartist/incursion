@@ -15,6 +15,7 @@ class SoundEngine {
   private resumePending = false;
   private musicPending = false;
   private phaseLevel = 0.85;
+  private musicTimeout: number | undefined;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -23,7 +24,7 @@ class SoundEngine {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+      try { this.ctx = new AudioCtx(); } catch { return null; }
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.muted ? 0 : this.volume;
       const limiter = this.ctx.createDynamicsCompressor();
@@ -47,16 +48,31 @@ class SoundEngine {
     music.preload = 'none';
     music.volume = Math.min(1, this.volume * this.phaseLevel);
     music.src = import.meta.env.BASE_URL + 'audio/sovereign-doomsday-v1.wav';
-    music.addEventListener('playing', () => this.emitState());
+    music.addEventListener('playing', () => {
+      window.clearTimeout(this.musicTimeout);
+      if (this.muted || this.musicFailed) music.pause();
+      this.emitState();
+    });
     music.addEventListener('pause', () => this.emitState());
     music.addEventListener('error', () => {
-      this.musicFailed = true;
-      this.musicPending = false;
-      if (!this.muted) this.startAmbient();
-      this.emitState();
+      this.useSynthFallback();
     });
     this.music = music;
     return music;
+  }
+  private useSynthFallback() {
+    window.clearTimeout(this.musicTimeout);
+    this.musicFailed = true;
+    this.musicPending = false;
+    this.music?.pause();
+    if (!this.muted) this.startAmbient();
+    this.emitState();
+  }
+  public toggle(): boolean {
+    const state = this.getState();
+    const next = !this.muted && (state.running || state.pending);
+    this.setMuted(next);
+    return next;
   }
   public unlock(): boolean {
     if (this.muted) return false;
@@ -64,7 +80,14 @@ class SoundEngine {
     // Call play synchronously within the gesture, especially for mobile Safari.
     if (music && !this.musicFailed && music.paused && !this.musicPending) {
       this.musicPending = true;
-      void music.play().catch(() => {}).finally(() => {
+      this.emitState();
+      window.clearTimeout(this.musicTimeout);
+      this.musicTimeout = window.setTimeout(() => {
+        if (!this.muted && (music.paused || music.readyState < 2) && this.ctx?.state === 'running') this.useSynthFallback();
+      }, 1800);
+      void music.play().catch((error: DOMException) => {
+        if (!this.muted && (error.name === 'NotSupportedError' || this.ctx?.state === 'running')) this.useSynthFallback();
+      }).finally(() => {
         this.musicPending = false;
         this.emitState();
       });
@@ -81,6 +104,7 @@ class SoundEngine {
 
   public setMuted(muted: boolean) {
     this.muted = muted;
+    if (muted) { window.clearTimeout(this.musicTimeout); this.musicPending = false; }
     if (this.music) { this.music.muted = muted; if (muted) this.music.pause(); }
     this.emitState();
     if (this.masterGain && this.ctx) {
@@ -108,6 +132,7 @@ class SoundEngine {
       initialized: this.initialized,
       muted: this.muted,
       volume: this.volume,
+      pending: !this.muted && this.musicPending,
       running: !this.muted && Boolean((this.music && !this.musicFailed && !this.music.paused && this.music.readyState >= 2) || (this.ambientRunning && this.ctx?.state === 'running')),
     };
   }
@@ -141,6 +166,7 @@ class SoundEngine {
     envelope.connect(this.ambientGain);
     oscillator.start(time);
     oscillator.stop(time + duration + 0.02);
+    oscillator.onended = () => { oscillator.disconnect(); filter.disconnect(); envelope.disconnect(); };
   }
 
   private impact(time: number, strength: number) {
@@ -157,6 +183,7 @@ class SoundEngine {
     gain.connect(this.ambientGain);
     kick.start(time);
     kick.stop(time + 0.57);
+    kick.onended = () => { kick.disconnect(); gain.disconnect(); };
     if (!this.noiseBuffer) {
       this.noiseBuffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.8), ctx.sampleRate);
       const samples = this.noiseBuffer.getChannelData(0);
@@ -177,6 +204,7 @@ class SoundEngine {
     ng.connect(this.ambientGain);
     noise.start(time);
     noise.stop(time + 0.65);
+    noise.onended = () => { noise.disconnect(); filter.disconnect(); ng.disconnect(); };
   }
 
   private scheduleScore() {

@@ -1,3 +1,4 @@
+import {watchContext} from '@/components/three/contextGuard';
 import {useRef} from 'react';
 import {Canvas,useFrame} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -87,7 +88,7 @@ export function Initializer3D({progress}:{progress:number}) {
  const quality = useIncursionStore(s => s.quality);
  const setWebglSupported = useIncursionStore(s => s.setWebglSupported);
  return <Canvas dpr={quality==='high' ? [1,1.4] : [0.8,1]} gl={{antialias:quality==='high',powerPreference:'low-power'}} camera={{position:[0,0,4.9],fov:38}}
- onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();setWebglSupported(false);},{once:true});}}>
+ onCreated={({gl})=>{watchContext(gl.domElement, 'initializing');}}>
  <InitializerStage progress={progress}/>
  </Canvas>;
 }

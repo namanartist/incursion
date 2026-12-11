@@ -57,9 +57,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
     theme === 'doomsday' ? currentMeta.doomsdayAccent : currentMeta.multiverseAccent;
 
   const handleToggleAudio = () => {
-    const next = soundEngine.getState().running && !audioMuted;
-    setAudioMuted(next);
-    soundEngine.setMuted(next);
+    setAudioMuted(soundEngine.toggle());
   };
 
   return (
@@ -131,6 +129,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              data-audio-control
               onClick={handleToggleAudio}
               aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
               className="flex h-8 w-8 items-center justify-center border border-[#c7d0d9]/20 bg-[#050708]/75 text-[#cbd5e1] hover:text-[#18ff82]"
@@ -142,7 +141,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
               type="button"
               onClick={() => setSettingsOpen((prev) => !prev)}
               aria-label="Quality and Accessibility Settings"
-              className="hidden sm:flex h-8 w-8 items-center justify-center border border-[#c7d0d9]/20 bg-[#050708]/75 text-[#cbd5e1] hover:text-[#f1f5f9]"
+              className="flex h-8 w-8 items-center justify-center border border-[#c7d0d9]/20 bg-[#050708]/75 text-[#cbd5e1] hover:text-[#f1f5f9]"
             >
               <Sliders className="h-3.5 w-3.5" />
             </button>

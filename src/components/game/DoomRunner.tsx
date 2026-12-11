@@ -33,6 +33,7 @@ interface Star {
 
 export function DoomRunner() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const crashTimer = useRef(0);
   const [score, setScore] = useState(0);
   const [gameOverFreeze, setGameOverFreeze] = useState(false);
   const [started, setStarted] = useState(false);
@@ -106,6 +107,7 @@ export function DoomRunner() {
   }, []);
 
   const resetGame = useCallback(() => {
+    window.clearTimeout(crashTimer.current);
     const st = stateRef.current;
     st.running = true;
     st.ended = false;
@@ -127,6 +129,7 @@ export function DoomRunner() {
   }, []);
 
   const handleSkip = useCallback(() => {
+    window.clearTimeout(crashTimer.current);
     soundEngine.unlock();
     soundEngine.playPortalSweep();
     setPhase('transition');
@@ -134,6 +137,7 @@ export function DoomRunner() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (useIncursionStore.getState().phase !== 'game' || (e.target instanceof HTMLElement && e.target.closest('button,input,textarea,select,a'))) return;
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         triggerJump();
@@ -439,7 +443,8 @@ export function DoomRunner() {
             }
 
             // Automatically initiate 10-step cinematic transition
-            window.setTimeout(() => {
+            crashTimer.current = window.setTimeout(() => {
+              if (useIncursionStore.getState().phase !== 'game') return;
               soundEngine.playPortalSweep();
               setPhase('transition');
             }, 900);
@@ -634,6 +639,7 @@ export function DoomRunner() {
     rafId = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(crashTimer.current);
       window.removeEventListener('resize', resize);
     };
   }, [recordScore, setPhase]);
