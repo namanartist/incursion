@@ -197,7 +197,8 @@ export function MultiverseWorldBackground() {
         nextMeta.multiverseAccent,
         p
       );
-      const accentHex = lerpHex('#c0ef94', smoothMultiverseHex, themeBlend);
+      const smoothDoomHex=lerpHex(chapMeta.doomsdayAccent,nextMeta.doomsdayAccent,p);
+      const accentHex=lerpHex(smoothDoomHex,smoothMultiverseHex,themeBlend);
 
       const scale = Math.min(w, h);
       const cx = w * 0.5;
@@ -214,8 +215,8 @@ export function MultiverseWorldBackground() {
       };
 
       const homeGreenFactor = smooth(clamp(journey));
-      const skyMid = isMarvel ? lerpHex('#14291e', '#16111e', homeGreenFactor) : '#14291e';
-      const skyLow = isMarvel ? lerpHex('#0b1c15', '#0d0a14', homeGreenFactor) : '#0b1c15';
+      const skyMid=lerpHex('#080c10',accentHex,homeGreenFactor*.12+.04);
+      const skyLow=lerpHex('#050709',accentHex,.045);
 
       // Sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -534,7 +535,7 @@ export function MultiverseWorldBackground() {
         const x = (((v.x + Math.sin(t * 0.12 + v.d) * 0.07 + journey * 0.013 * v.d) % 1) + 1) % 1 * w;
         const y = (((v.y - t * 0.014 * v.d - journey * 0.045 * v.d) % 1) + 1) % 1 * h;
         ctx.globalAlpha = 0.14 + 0.42 * v.d;
-        ctx.fillStyle = isMarvel ? hexToRgba(accentHex, 0.9) : '#e2facc';
+        ctx.fillStyle=hexToRgba(accentHex,.9);
         ctx.fillRect(x, y, 1.3 * v.d, 1.3 * v.d);
       }
       ctx.globalAlpha = 1;

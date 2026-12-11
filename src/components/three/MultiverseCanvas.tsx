@@ -153,7 +153,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         : CHAPTER_METADATA[idx].multiverseAccent;
 
     const getSecondary = (mode: ThemeMode, idx: number) =>
-      mode === 'doomsday' ? '#b89b5e' : CHAPTER_METADATA[idx].multiverseSecondary;
+      CHAPTER_METADATA[idx].multiverseSecondary;
 
     const cA = new THREE.Color(getAccent(theme, idxA));
     const cB = new THREE.Color(getAccent(theme, idxB));
@@ -180,11 +180,11 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
     portalMatDoom.uniforms.uTime.value = t;
     portalMatStrange.uniforms.uTime.value = t * 1.15;
     portalMatStrange.uniforms.uPrimary.value.copy(
-      theme === 'doomsday' ? new THREE.Color('#18ff82') : new THREE.Color('#ff8c24')
+      new THREE.Color(getAccent(theme,1))
     );
     portalMatFinale.uniforms.uTime.value = t * 1.3;
     portalMatFinale.uniforms.uPrimary.value.copy(
-      theme === 'doomsday' ? new THREE.Color('#18ff82') : new THREE.Color('#f59e0b')
+      new THREE.Color(getAccent(theme,10))
     );
 
     planet1Mat.uniforms.uTime.value = t;
@@ -239,7 +239,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
     }
   });
 
-  const accentColor = theme === 'doomsday' ? '#18ff82' : '#ff8c24';
+  const accentColor=theme==='doomsday'?CHAPTER_METADATA[10].doomsdayAccent:CHAPTER_METADATA[10].multiverseAccent;
 
   return (
     <>
@@ -255,7 +255,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
       <points geometry={particleGeo}>
         <pointsMaterial
           size={0.09}
-          color={theme === 'doomsday' ? '#18ff82' : '#e2e8f0'}
+          color="#e2e8f0"
           transparent
           opacity={0.72}
           sizeAttenuation
@@ -341,8 +341,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
           <mesh key={r} rotation={[idx * 0.35, idx * 0.25, 0]}>
             <torusGeometry args={[r, 0.045, 12, 72]} />
             <meshStandardMaterial
-              color={theme === 'doomsday' ? '#18ff82' : '#ff8c24'}
-              emissive={theme === 'doomsday' ? '#18ff82' : '#ff8c24'}
+              color={theme === 'doomsday' ? CHAPTER_METADATA[1].doomsdayAccent : '#ff8c24'}
+              emissive={theme === 'doomsday' ? CHAPTER_METADATA[1].doomsdayAccent : '#ff8c24'}
               emissiveIntensity={1.6}
             />
           </mesh>
@@ -361,8 +361,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         <mesh>
           <icosahedronGeometry args={[1.35, 1]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#18ff82' : '#ef4444'}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#eab308'}
+            color={theme === 'doomsday' ? CHAPTER_METADATA[2].doomsdayAccent : '#ef4444'}
+            emissive={theme === 'doomsday' ? CHAPTER_METADATA[2].multiverseSecondary : '#eab308'}
             emissiveIntensity={1.4}
             wireframe
           />
@@ -370,7 +370,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         <mesh>
           <torusGeometry args={[2.3, 0.08, 16, 64]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#c7d0d9' : '#eab308'}
+            color="#eab308"
             metalness={0.95}
             roughness={0.18}
           />
@@ -378,8 +378,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         <mesh rotation={[Math.PI / 2, 0.4, 0]}>
           <torusGeometry args={[3.1, 0.05, 16, 64]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#18ff82' : '#38bdf8'}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#38bdf8'}
+            color={'#38bdf8'}
+            emissive={'#38bdf8'}
             emissiveIntensity={1.5}
           />
         </mesh>
@@ -403,8 +403,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[3.2, 3.2, 0.15, 6, 1, true]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#18ff82' : '#dc2626'}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#dc2626'}
+            color={theme === 'doomsday' ? CHAPTER_METADATA[4].doomsdayAccent : '#dc2626'}
+            emissive={theme === 'doomsday' ? CHAPTER_METADATA[4].doomsdayAccent : '#dc2626'}
             emissiveIntensity={1.2}
             wireframe
           />
@@ -443,8 +443,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
             <mesh key={i} position={[Math.cos(ang) * 2.8, Math.sin(ang) * 2.1, 0]}>
               <octahedronGeometry args={[0.42, 0]} />
               <meshStandardMaterial
-                color={theme === 'doomsday' ? '#18ff82' : '#f43f5e'}
-                emissive={theme === 'doomsday' ? '#18ff82' : '#be123c'}
+                color={theme === 'doomsday' ? CHAPTER_METADATA[6].doomsdayAccent : '#f43f5e'}
+                emissive={theme === 'doomsday' ? CHAPTER_METADATA[6].multiverseSecondary : '#be123c'}
                 emissiveIntensity={1.8}
               />
             </mesh>
@@ -460,15 +460,15 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
             color="#111827"
             metalness={0.95}
             roughness={0.14}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#a855f7'}
+            emissive={theme === 'doomsday' ? CHAPTER_METADATA[7].doomsdayAccent : '#a855f7'}
             emissiveIntensity={0.95}
           />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -1.5, 0]}>
           <ringGeometry args={[2.2, 3.6, 8]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#18ff82' : '#a855f7'}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#a855f7'}
+            color={theme === 'doomsday' ? CHAPTER_METADATA[7].doomsdayAccent : '#a855f7'}
+            emissive={theme === 'doomsday' ? CHAPTER_METADATA[7].doomsdayAccent : '#a855f7'}
             emissiveIntensity={1.2}
             side={THREE.DoubleSide}
           />
@@ -480,8 +480,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.2, 0]}>
           <planeGeometry args={[4.4, 14, 8, 24]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#0b3b24' : '#1d4ed8'}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#38bdf8'}
+            color="#1d4ed8"
+            emissive={'#38bdf8'}
             emissiveIntensity={0.8}
             wireframe
           />
@@ -499,8 +499,8 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
         <mesh>
           <dodecahedronGeometry args={[1.8, 1]} />
           <meshStandardMaterial
-            color={theme === 'doomsday' ? '#18ff82' : '#c084fc'}
-            emissive={theme === 'doomsday' ? '#18ff82' : '#fbbf24'}
+            color={theme === 'doomsday' ? CHAPTER_METADATA[9].doomsdayAccent : '#c084fc'}
+            emissive={theme === 'doomsday' ? CHAPTER_METADATA[9].multiverseSecondary : '#fbbf24'}
             emissiveIntensity={1.1}
             wireframe
           />

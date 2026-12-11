@@ -51,11 +51,11 @@ export function createPortalShaderMaterial(primaryHex = '#18ff82', secondaryHex 
         float n2 = noise(vec2(r * 12.0 + uTime * 0.7, swirl * 3.1));
 
         float ring = exp(-pow((r - 0.62) * 5.2, 2.0));
-        float innerCore = smoothstep(0.58, 0.05, r) * 0.65;
+        float innerCore = (1.0 - smoothstep(0.05, 0.58, r)) * 0.65;
         float sparks = pow(n * 0.6 + n2 * 0.4, 2.2);
 
         vec3 color = mix(uPrimary, uSecondary, sparks * 0.85);
-        float alpha = (ring * (0.7 + sparks * 1.4) + innerCore * n) * smoothstep(1.0, 0.72, r);
+        float alpha = (ring * (0.7 + sparks * 1.4) + innerCore * n) * (1.0 - smoothstep(0.72, 1.0, r));
         gl_FragColor = vec4(color * (1.35 * uIntensity), clamp(alpha, 0.0, 1.0));
       }
     `,

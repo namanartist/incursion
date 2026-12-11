@@ -132,7 +132,7 @@ export function DoomRunner() {
 
   const handleSkip = useCallback(() => {
     window.clearTimeout(crashTimer.current);
-    setPhase('experience');
+    setPhase('transition');
     try { soundEngine.unlock(); soundEngine.playPortalSweep(); } catch {}
   }, [setPhase]);
 
@@ -705,7 +705,7 @@ export function DoomRunner() {
         </div>
       )}
 
-      {renderFailed && <div className="absolute inset-0 z-20 grid place-items-center px-5"><div className="liquid-glass p-5 text-center"><p className="mb-3">Game renderer unavailable on this device.</p><button type="button" className="border border-[#18ff82] px-5 py-3" onClick={handleSkip}>ENTER WEBSITE</button></div></div>}
+      {renderFailed && <div className="absolute inset-0 z-20 grid place-items-center px-5"><div className="liquid-glass p-5 text-center"><p className="mb-3">Game renderer unavailable on this device.</p><button type="button" className="border border-[#18ff82] px-5 py-3" onClick={()=>setPhase('experience')}>ENTER WEBSITE</button></div></div>}
       {/* Impact Freeze Banner */}
       {gameOverFreeze && (
         <div className="pointer-events-none fixed inset-0 flex items-center justify-center bg-[#050708]/35 px-6">

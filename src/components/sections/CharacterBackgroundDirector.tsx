@@ -18,8 +18,8 @@ function CharacterArtwork({
   secondary: string;
   isDoomsday: boolean;
 }) {
-  const glow = isDoomsday ? '#80ff5a' : accent;
-  const sub = isDoomsday ? '#b89b5e' : secondary;
+  const glow = accent;
+  const sub = secondary;
 
   if (id === 'home') {
     return null;
@@ -427,8 +427,8 @@ export function CharacterBackgroundDirector() {
     CHAPTER_METADATA.findIndex((c) => c.id === currentMeta.id)
   );
   const isDoomsday = theme === 'doomsday';
-  const accent = isDoomsday ? '#80ff5a' : currentMeta.multiverseAccent;
-  const secondary = isDoomsday ? '#b89b5e' : currentMeta.multiverseSecondary;
+  const accent = isDoomsday ? currentMeta.doomsdayAccent : currentMeta.multiverseAccent;
+  const secondary = currentMeta.multiverseSecondary;
   const isLeft = ART_LEFT_IDS.has(currentMeta.id);
   const journeyPct = Math.round(Math.max(0, Math.min(1, scrollProgress)) * 100);
   const characterImageUrl = getCharacterImage(currentMeta.id);
@@ -525,16 +525,10 @@ export function CharacterBackgroundDirector() {
                     className="h-full w-full object-cover object-top transition-all duration-700"
                     style={{
                       filter: isDoomsday
-                        ? 'contrast(1.06) saturate(0.92)'
-                        : 'contrast(1.08) saturate(1.16)',
+                        ? 'contrast(1.04) saturate(1.02)'
+                        : 'contrast(1.04) saturate(1.08)',
                     }}
                   />
-                  {isDoomsday && (
-                    <div
-                      className="pointer-events-none absolute inset-0 mix-blend-color opacity-25"
-                      style={{ backgroundColor: accent }}
-                    />
-                  )}
                 </div>
               </div>
             ) : (

@@ -7,9 +7,7 @@ import { useIncursionStore } from '@/store/useIncursionStore';
 import { preloadCharacterImage } from '@/utils/characterImages';
 const loadExperience = () => import('@/components/sections/Experience');
 const Experience = lazy(() => loadExperience().then(m => ({ default: m.Experience })));
-const HighPortal = lazy(() => import('@/components/scene/TransitionSequence').then(m => ({ default: m.TransitionSequence })));
 import { FastPortal } from '@/components/scene/FastPortal';
-import { GraphicsBoundary } from '@/components/three/GraphicsBoundary';
 import { GlobalSoundControl } from '@/components/ui/GlobalSoundControl';
 import { AppErrorBoundary } from '@/components/ui/AppErrorBoundary';
 
@@ -108,7 +106,7 @@ export function App() {
           {phase === 'initializing' && <div key="init" className="inc-phase"><CinematicInitializer /></div>}
           {phase === 'game' && <div key="game" className="inc-phase"><DoomRunner /></div>}
           {phase === 'transition' && <div key="portal" className="inc-phase">
-            {webglSupported && quality !== 'low' && !reducedMotion ? <GraphicsBoundary fallback={<FastPortal />}><Suspense fallback={<FastPortal />}><HighPortal /></Suspense></GraphicsBoundary> : <FastPortal />}
+            <FastPortal preloadExperience={loadExperience} />
           </div>}
           {phase === 'experience' && <div key="experience" className="inc-phase"><Experience /></div>}
         </Suspense>

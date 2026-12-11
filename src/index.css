@@ -211,3 +211,18 @@ body {
 [data-incursion-phase="experience"] canvas { pointer-events:none !important; }
 [data-incursion-phase="experience"] section { scroll-margin-top:80px; }
 @media(pointer:coarse){ .inc-phase .liquid-glass { transform:none !important; } }
+
+.inc-portal-stage{position:fixed;inset:0;z-index:40;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at center,#183b26 0%,#06140f 38%,#020403 77%);}
+.inc-portal-vortex{position:absolute;width:min(90vw,86vh);aspect-ratio:1;border-radius:50%;will-change:transform;pointer-events:none;}
+.inc-portal-orbit{position:absolute;border-radius:50%;border:2px dashed #8bef9f;box-shadow:0 0 22px #18ff8270,inset 0 0 16px #18ff8240;animation:charSpinCW 3s linear infinite;}
+.inc-portal-orbit:nth-child(2n){border-color:#dcc184;box-shadow:0 0 22px #b89b5e60;}
+.inc-portal-core{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#f0ffe7 0%,#7ee6ac 9%,#18ff8260 25%,#06281c 55%,transparent 73%);box-shadow:0 0 80px #18ff8260;}
+.inc-portal-3d{position:absolute;inset:0;pointer-events:none;transition:opacity .22s ease;}
+.inc-portal-flash{position:absolute;inset:0;background:radial-gradient(circle,#dcffe0,#91e9b5 25%,#030806 100%);pointer-events:none;}
+.inc-portal-hud{position:absolute;bottom:max(76px,calc(env(safe-area-inset-bottom) + 66px));left:50%;transform:translateX(-50%);width:min(86vw,520px);padding:20px;text-align:center;background:#020805c9;border:1px solid #18ff8244;color:#f1f5f9;box-shadow:0 0 35px #0009;}
+.inc-portal-kicker{font:600 10px/1.5 monospace;letter-spacing:.18em;color:#b6e4bf;}
+.inc-portal-title{margin:9px 0;font:800 clamp(13px,3.7vw,21px)/1.4 monospace;letter-spacing:.12em;}
+.inc-portal-meter{height:3px;background:#c7d0d92b;margin:14px 0;overflow:hidden;}
+.inc-portal-meter span{height:100%;display:block;background:linear-gradient(90deg,#18ff82,#e6ffcd);box-shadow:0 0 12px #18ff82;}
+.inc-portal-hud button{margin-top:12px;padding:8px 15px;min-height:44px;border:1px solid #a3d5b45c;font:600 10px monospace;letter-spacing:.15em;touch-action:manipulation;}
+@media(prefers-reduced-motion:reduce){.inc-portal-vortex{transform:none!important}.inc-portal-orbit{animation:none}}
