@@ -71,7 +71,7 @@ export const useIncursionStore = create<IncursionState>((set, get) => ({
   reducedMotion: detectReducedMotion(),
   webglSupported: false,
   audioMuted: false,
-  audioVolume: 0.45,
+  audioVolume: 0.65,
   audioUnlocked: false,
   menuOpen: false,
   adminOpen: false,

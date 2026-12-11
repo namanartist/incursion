@@ -7,11 +7,10 @@ import {
   createPlanetShaderMaterial,
   createPortalShaderMaterial,
 } from '@/components/three/shaders';
-import { useIncursionStore } from '@/store/useIncursionStore';
+import { liveScrollProgressRef, useIncursionStore } from '@/store/useIncursionStore';
 import { ThemeMode } from '@/types/hackathon';
 
 function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: number; y: number }> }) {
-  const scrollProgress = useIncursionStore((s) => s.scrollProgress);
   const theme = useIncursionStore((s) => s.theme);
   const quality = useIncursionStore((s) => s.quality);
   const reducedMotion = useIncursionStore((s) => s.reducedMotion);
@@ -75,7 +74,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
     []
   );
 
-  const particleCount = quality === 'low' ? 350 : quality === 'balanced' ? 750 : 1200;
+  const particleCount = quality === 'high' ? 850 : quality === 'low' ? 100 : 260;
 
   const particleGeo = useMemo(() => {
     const geo = new THREE.BufferGeometry();
@@ -91,7 +90,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
 
   const debrisItems = useMemo(
     () =>
-      Array.from({ length: quality === 'low' ? 18 : 36 }, (_, i) => ({
+      Array.from({ length: quality === 'high' ? 30 : 14 }, (_, i) => ({
         pos: [
           (Math.sin(i * 7.3) * 0.5) * 20,
           (Math.cos(i * 4.1) * 0.5) * 9 + 1.5,
@@ -120,7 +119,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
     const lerpSpeed = reducedMotion ? 0.25 : Math.min(1, delta * 5.2);
     smoothProgress.current = THREE.MathUtils.lerp(
       smoothProgress.current,
-      scrollProgress,
+      liveScrollProgressRef.current,
       lerpSpeed
     );
 
@@ -543,12 +542,12 @@ export function MultiverseCanvas() {
   const mouseRef = useRef({ x: 0, y: 0 });
 
   const dpr: [number, number] =
-    quality === 'low' ? [0.75, 1] : quality === 'balanced' ? [1, 1.35] : [1, 1.85];
+    quality === 'high' ? [1, 1.4] : [0.7, 1];
 
   if (!webglSupported) {
     return (
       <div
-        className="fixed inset-0 -z-10 transition-colors duration-700"
+        className="pointer-events-none fixed inset-0 z-0 transition-colors duration-700"
         style={{
           background:
             theme === 'doomsday'
@@ -561,7 +560,7 @@ export function MultiverseCanvas() {
 
   return (
     <div
-      className="fixed inset-0 -z-10"
+      className="pointer-events-none fixed inset-0 z-0"
       onPointerMove={(e) => {
         mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
         mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
@@ -569,9 +568,11 @@ export function MultiverseCanvas() {
     >
       <Canvas
         dpr={dpr}
+        gl={{ antialias: quality === 'high', powerPreference: 'low-power' }}
         camera={{ position: [0, 1.8, 9.2], fov: 46, near: 0.1, far: 140 }}
         onCreated={({ gl }) => {
           if (!gl.getContext()) setWebglSupported(false);
+          gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); setWebglSupported(false); }, {once:true});
         }}
       >
         <MultiverseWorld mouseRef={mouseRef} />

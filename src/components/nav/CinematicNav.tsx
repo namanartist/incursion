@@ -57,8 +57,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
     theme === 'doomsday' ? currentMeta.doomsdayAccent : currentMeta.multiverseAccent;
 
   const handleToggleAudio = () => {
-    soundEngine.unlock();
-    const next = !audioMuted;
+    const next = soundEngine.getState().running && !audioMuted;
     setAudioMuted(next);
     soundEngine.setMuted(next);
   };

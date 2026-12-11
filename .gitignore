@@ -7,3 +7,5 @@ server/data/store.json
 
 .incursion-image-tools/
 src/assets/characters/*.webp
+
+public/audio/sovereign-doomsday-v1.wav

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { soundEngine } from '@/audio/SoundEngine';
 import { useIncursionStore } from '@/store/useIncursionStore';
 import { getCharacterImage, getCharacterImageSrcSet } from '@/utils/characterImages';
 
+import { GraphicsBoundary } from '@/components/three/GraphicsBoundary';
+const Init3D = lazy(() => import('./Initializer3D').then(m => ({default:m.Initializer3D})));
 const BOOT_MESSAGES = [
   'INITIALIZING MULTIVERSE',
   'ESTABLISHING DIMENSIONAL CONNECTION',
@@ -23,6 +25,9 @@ export function CinematicInitializer() {
   const audioMuted = useIncursionStore((s) => s.audioMuted);
   const setAudioMuted = useIncursionStore((s) => s.setAudioMuted);
   const reducedMotion = useIncursionStore((s) => s.reducedMotion);
+  const webglSupported = useIncursionStore(s=>s.webglSupported);
+  const quality = useIncursionStore(s=>s.quality);
+  const can3D = webglSupported && quality !== 'low' && !reducedMotion;
 
   const assets = useMemo(
     () => [
@@ -41,7 +46,7 @@ export function CinematicInitializer() {
 
     const stepMs = 40;
     const timer = window.setInterval(() => {
-      current = Math.min(100, current + (reducedMotion ? 20 : 6.25));
+      current = Math.min(100, current + (reducedMotion ? 20 : 3.125));
       if (!active) return;
       setProgress(Math.round(current));
 
@@ -77,8 +82,7 @@ export function CinematicInitializer() {
   }, [reducedMotion, setPhase]);
 
   const handleAudioToggle = () => {
-    soundEngine.unlock();
-    const next = !audioMuted;
+    const next = soundEngine.getState().running && !audioMuted;
     setAudioMuted(next);
     soundEngine.setMuted(next);
   };
@@ -97,6 +101,9 @@ export function CinematicInitializer() {
         <img src={getCharacterImage('home')} srcSet={getCharacterImageSrcSet('home')} sizes="(max-width: 640px) 86vw, 480px" fetchPriority="high" decoding="async" alt="" className="inc-boot-portrait" />
       </div>
 
+      {can3D && <div className="absolute inset-0 pointer-events-none">
+        <GraphicsBoundary fallback={null}><Suspense fallback={null}><Init3D progress={progress} /></Suspense></GraphicsBoundary>
+      </div>}
       {/* Subtle Scanning & Vignette Overlays */}
       <div className="pointer-events-none absolute inset-0 scanline-overlay opacity-70" />
       <div className="pointer-events-none absolute inset-0 cinematic-vignette" />

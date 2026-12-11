@@ -5,10 +5,10 @@
   "type": "module",
   "description": "INCURSION — DOOMSDAY | Cinematic Multiverse Hackathon Experience",
   "scripts": {
-    "dev": "concurrently -n \"API,WEB\" -c \"green,cyan\" \"node server/index.mjs\" \"vite\"",
-    "dev:web": "vite",
+    "dev": "node scripts/generate-doomsday-audio.mjs && concurrently -n \"API,WEB\" -c \"green,cyan\" \"node server/index.mjs\" \"vite\"",
+    "dev:web": "node scripts/generate-doomsday-audio.mjs && vite",
     "dev:api": "node server/index.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/generate-doomsday-audio.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "start": "node server/index.mjs",
     "typecheck": "tsc --noEmit",

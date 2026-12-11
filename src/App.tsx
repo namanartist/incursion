@@ -11,6 +11,8 @@ const DoomRunner = lazy(() => loadGame().then(m => ({ default: m.DoomRunner })))
 const Experience = lazy(() => loadExperience().then(m => ({ default: m.Experience })));
 const HighPortal = lazy(() => import('@/components/scene/TransitionSequence').then(m => ({ default: m.TransitionSequence })));
 import { FastPortal } from '@/components/scene/FastPortal';
+import { GraphicsBoundary } from '@/components/three/GraphicsBoundary';
+import { GlobalSoundControl } from '@/components/ui/GlobalSoundControl';
 
 export function App() {
   const phase = useIncursionStore((s) => s.phase);
@@ -20,6 +22,8 @@ export function App() {
   const setEventConfig = useIncursionStore((s) => s.setEventConfig);
 
   const quality = useIncursionStore(s => s.quality);
+  const webglSupported = useIncursionStore(s => s.webglSupported);
+  const reducedMotion = useIncursionStore(s => s.reducedMotion);
 
   useEffect(() => {
     // Boot without creating a WebGL context or downloading the main experience.
@@ -37,17 +41,20 @@ export function App() {
   }, [setEventConfig]);
 
   useEffect(() => {
-    if (phase === 'game' || phase === 'transition') void loadExperience().catch(() => {});
-  }, [phase]);
+    if (phase === 'game' || phase === 'transition') {
+      void loadExperience().catch(() => {});
+      if (webglSupported && quality !== 'low' && !reducedMotion) void import('@/components/scene/TransitionSequence').catch(() => {});
+    }
+  }, [phase, webglSupported, quality, reducedMotion]);
   useEffect(() => {
-    if (quality !== 'high') return;
+    if (quality === 'low') return;
     try {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
       setWebglSupported(Boolean(gl));
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     } catch { setWebglSupported(false); }
-  }, [quality, setWebglSupported]);
+  }, [quality === 'low', setWebglSupported]);
 
   useEffect(() => {
     soundEngine.setPhase(phase);
@@ -57,17 +64,27 @@ export function App() {
     const activate = () => {
       if (!useIncursionStore.getState().audioMuted) soundEngine.unlock();
     };
-    window.addEventListener('pointerdown', activate);
+    window.addEventListener('pointerup', activate);
+    window.addEventListener('touchend', activate, { passive: true });
+    window.addEventListener('click', activate);
     window.addEventListener('keydown', activate);
+    const resume = () => { if (!document.hidden) activate(); };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
     return () => {
-      window.removeEventListener('pointerdown', activate);
+      window.removeEventListener('pointerup', activate);
+      window.removeEventListener('touchend', activate);
+      window.removeEventListener('click', activate);
       window.removeEventListener('keydown', activate);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', resume);
     };
   }, []);
 
   return (
     <div data-incursion-theme={theme} className="relative isolate min-h-screen bg-[#050708] text-[#f1f5f9]">
       <CustomReticle />
+      <GlobalSoundControl />
 
       {/* Dimensional Theme Transition Shockwave */}
       {themeShockwaveActive && (
@@ -122,7 +139,7 @@ export function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            {quality === 'high' ? <HighPortal /> : <FastPortal />}
+            {webglSupported && quality !== 'low' && !reducedMotion ? <GraphicsBoundary fallback={<FastPortal />}><Suspense fallback={<div className="inc-fast-portal fixed inset-0 z-40" />}><HighPortal /></Suspense></GraphicsBoundary> : <FastPortal />}
           </motion.div>
         )}
 

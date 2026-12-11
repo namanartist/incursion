@@ -8,8 +8,13 @@ class SoundEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private initialized = false;
   private muted = false;
-  private volume = 0.45;
+  private volume = 0.65;
   private ambientRunning = false;
+  private music: HTMLAudioElement | null = null;
+  private musicFailed = false;
+  private resumePending = false;
+  private musicPending = false;
+  private phaseLevel = 0.85;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -29,26 +34,55 @@ class SoundEngine {
       limiter.connect(this.ctx.destination);
       this.initialized = true;
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {
-        // Autoplay restriction: will resume on next user gesture
-      });
-    }
     return this.ctx;
   }
 
+  private emitState() {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('incursion-audio-state'));
+  }
+  private getMusic() {
+    if (this.music || this.musicFailed || typeof Audio === 'undefined') return this.music;
+    const music = new Audio();
+    music.loop = true;
+    music.preload = 'none';
+    music.volume = Math.min(1, this.volume * this.phaseLevel);
+    music.src = import.meta.env.BASE_URL + 'audio/sovereign-doomsday-v1.wav';
+    music.addEventListener('playing', () => this.emitState());
+    music.addEventListener('pause', () => this.emitState());
+    music.addEventListener('error', () => {
+      this.musicFailed = true;
+      this.musicPending = false;
+      if (!this.muted) this.startAmbient();
+      this.emitState();
+    });
+    this.music = music;
+    return music;
+  }
   public unlock(): boolean {
+    if (this.muted) return false;
+    const music = this.getMusic();
+    // Call play synchronously within the gesture, especially for mobile Safari.
+    if (music && !this.musicFailed && music.paused && !this.musicPending) {
+      this.musicPending = true;
+      void music.play().catch(() => {}).finally(() => {
+        this.musicPending = false;
+        this.emitState();
+      });
+    }
     const ctx = this.ensureContext();
-    if (!ctx) return false;
-    if (ctx.state === 'running' && !this.muted) this.startAmbient();
-    else if (!this.muted) void ctx.resume().then(() => {
-      if (!this.muted && ctx.state === 'running') this.startAmbient();
-    }).catch(() => {});
-    return ctx.state === 'running';
+    if (ctx && ctx.state !== 'running' && !this.resumePending) {
+      this.resumePending = true;
+      void ctx.resume().then(() => {
+        if (!this.muted && this.musicFailed) this.startAmbient();
+      }).catch(() => {}).finally(() => { this.resumePending = false; this.emitState(); });
+    } else if (ctx && this.musicFailed) this.startAmbient();
+    return this.getState().running;
   }
 
   public setMuted(muted: boolean) {
     this.muted = muted;
+    if (this.music) { this.music.muted = muted; if (muted) this.music.pause(); }
+    this.emitState();
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(
         muted ? 0 : this.volume,
@@ -63,6 +97,7 @@ class SoundEngine {
 
   public setVolume(vol: number) {
     this.volume = Math.max(0, Math.min(1, vol));
+    if (this.music) this.music.volume = Math.min(1, this.volume * this.phaseLevel);
     if (this.masterGain && this.ctx && !this.muted) {
       this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
     }
@@ -73,12 +108,14 @@ class SoundEngine {
       initialized: this.initialized,
       muted: this.muted,
       volume: this.volume,
-      running: this.ctx?.state === 'running',
+      running: !this.muted && Boolean((this.music && !this.musicFailed && !this.music.paused && this.music.readyState >= 2) || (this.ambientRunning && this.ctx?.state === 'running')),
     };
   }
 
   // Original "Sovereign Protocol" score; synthesized locally, no licensed recording.
   public setPhase(phase: string) {
+    this.phaseLevel = phase === 'transition' ? 1 : phase === 'game' ? 0.95 : 0.86;
+    if (this.music) this.music.volume = Math.min(1, this.volume * this.phaseLevel);
     this.intensity = phase === 'game' ? 0.78 : phase === 'transition' ? 1 : phase === 'experience' ? 0.52 : 0.38;
     if (this.ctx && this.ambientGain) {
       this.ambientGain.gain.setTargetAtTime(0.55 + this.intensity * 0.35, this.ctx.currentTime, 0.7);
@@ -149,7 +186,7 @@ class SoundEngine {
     const step = 60 / 76 / 2;
     const chords = [[38, 45, 53, 57], [34, 41, 50, 53], [31, 38, 46, 50], [33, 40, 49, 55],
                     [38, 45, 53, 57], [36, 43, 51, 55], [34, 41, 50, 53], [33, 40, 49, 55]];
-    while (this.nextBeat < ctx.currentTime + 0.16) {
+    while (this.nextBeat < ctx.currentTime + 0.8) {
       const t = this.nextBeat;
       const position = this.beat % 8;
       const bar = Math.floor(this.beat / 8) % chords.length;
@@ -181,13 +218,14 @@ class SoundEngine {
 
   public startAmbient() {
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.ambientRunning || ctx.state !== 'running' || this.muted) return;
+    if (!ctx || !this.masterGain || this.ambientRunning || ctx.state !== 'running' || this.muted || !this.musicFailed) return;
     this.ambientGain = ctx.createGain();
     this.ambientGain.gain.setValueAtTime(0.001, ctx.currentTime);
     this.ambientGain.gain.linearRampToValueAtTime(0.55 + this.intensity * 0.35, ctx.currentTime + 1.8);
     this.ambientGain.connect(this.masterGain);
     this.nextBeat = ctx.currentTime + 0.06;
     this.ambientRunning = true;
+    this.emitState();
     this.scheduleScore();
     window.setInterval(() => this.scheduleScore(), 60);
   }
