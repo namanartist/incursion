@@ -182,3 +182,15 @@ body {
 @keyframes sovereign-drift { from { transform: translate3d(-4%,3%,0); } to { transform: translate3d(4%,-3%,0); } }
 .sovereign-title { filter: drop-shadow(0 6px 25px #020b07) drop-shadow(0 0 24px #42d77b38); }
 @media (prefers-reduced-motion: reduce) { .sovereign-atmosphere::before { animation: none; } }
+
+/* Lightweight cinematic entry and portal, without GPU-heavy WebGL boot. */
+.inc-fast-loading { position: fixed; inset: 0; display: grid; place-items: center; background: #050708; color: #a9eac0; font: 700 12px monospace; letter-spacing: .24em; z-index: 80; }
+.inc-boot-portrait { width: min(86vw,480px); height: min(75svh,640px); object-fit: cover; object-position: top; mask-image: radial-gradient(ellipse at 50% 43%,#000 25%,transparent 75%); opacity: .85; }
+.inc-fast-ring { position: absolute; width: min(78vw,560px); aspect-ratio: 1; border-radius: 50%; border: 1px dashed #18ff8280; box-shadow: 0 0 42px #18ff8228,inset 0 0 36px #18ff8218; animation: charSpinCW 14s linear infinite; }
+.inc-fast-ring-inner { width: min(64vw,440px); border-color: #b89b5e99; animation-direction: reverse; }
+.inc-fast-portal { background: radial-gradient(ellipse at center,#0a442a 0%,#061a10 32%,#020503 70%); }
+@media (max-width: 767px) {
+  .liquid-glass, [data-incursion-theme="doomsday"] .liquid-glass { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 1px 0 #ffffff16, 0 8px 18px #0006; }
+  .sovereign-atmosphere::before { animation: none; }
+  .char-spin-cw, .char-spin-ccw { animation-duration: 40s; }
+}

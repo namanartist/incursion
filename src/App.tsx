@@ -1,18 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { soundEngine } from '@/audio/SoundEngine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CinematicInitializer } from '@/components/initializer/CinematicInitializer';
-import { DoomRunner } from '@/components/game/DoomRunner';
-import { TransitionSequence } from '@/components/scene/TransitionSequence';
-import { MultiverseWorldBackground } from '@/components/sections/MultiverseWorldBackground';
-import { CharacterBackgroundDirector } from '@/components/sections/CharacterBackgroundDirector';
-import { CinematicNav } from '@/components/nav/CinematicNav';
-import { MultiverseJourney } from '@/components/sections/MultiverseJourney';
-import { AdminDashboard } from '@/components/admin/AdminDashboard';
 import { CustomReticle } from '@/components/ui/CustomReticle';
 import { useIncursionStore } from '@/store/useIncursionStore';
-import { fetchEventConfig } from '@/services/api';
-import { ChapterId } from '@/types/hackathon';
+import { preloadCharacterImage } from '@/utils/characterImages';
+const loadGame = () => import('@/components/game/DoomRunner');
+const loadExperience = () => import('@/components/sections/Experience');
+const DoomRunner = lazy(() => loadGame().then(m => ({ default: m.DoomRunner })));
+const Experience = lazy(() => loadExperience().then(m => ({ default: m.Experience })));
+const HighPortal = lazy(() => import('@/components/scene/TransitionSequence').then(m => ({ default: m.TransitionSequence })));
+import { FastPortal } from '@/components/scene/FastPortal';
 
 export function App() {
   const phase = useIncursionStore((s) => s.phase);
@@ -21,25 +19,35 @@ export function App() {
   const setWebglSupported = useIncursionStore((s) => s.setWebglSupported);
   const setEventConfig = useIncursionStore((s) => s.setEventConfig);
 
-  const scrollApiRef = useRef<{ scrollToChapter: (id: ChapterId) => void } | null>(null);
+  const quality = useIncursionStore(s => s.quality);
 
   useEffect(() => {
-    // Check WebGL capability cleanly once on mount
+    // Boot without creating a WebGL context or downloading the main experience.
+    const constrained = window.matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) <= 4;
+    if (constrained && useIncursionStore.getState().quality === 'auto') {
+      useIncursionStore.getState().setQuality('balanced');
+    }
+    preloadCharacterImage('home', 'high');
+    void loadGame().catch(() => {});
+    let active = true;
+    void import('@/services/api').then(m => m.fetchEventConfig()).then(cfg => {
+      if (active) setEventConfig(cfg);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [setEventConfig]);
+
+  useEffect(() => {
+    if (phase === 'game' || phase === 'transition') void loadExperience().catch(() => {});
+  }, [phase]);
+  useEffect(() => {
+    if (quality !== 'high') return;
     try {
       const canvas = document.createElement('canvas');
-      const ok = Boolean(
-        window.WebGLRenderingContext &&
-          (canvas.getContext('webgl2') || canvas.getContext('webgl'))
-      );
-      setWebglSupported(ok);
-    } catch {
-      setWebglSupported(false);
-    }
-
-    fetchEventConfig()
-      .then((cfg) => setEventConfig(cfg))
-      .catch(() => {});
-  }, [setEventConfig, setWebglSupported]);
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      setWebglSupported(Boolean(gl));
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch { setWebglSupported(false); }
+  }, [quality, setWebglSupported]);
 
   useEffect(() => {
     soundEngine.setPhase(phase);
@@ -77,6 +85,7 @@ export function App() {
         </div>
       )}
 
+      <Suspense fallback={<div className="inc-fast-loading" role="status">ENTERING INCURSION</div>}>
       <AnimatePresence mode="sync">
         {/* Phase 1: Full-Screen Cinematic System Initializer (Nav Hidden) */}
         {phase === 'initializing' && (
@@ -85,7 +94,7 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
             <CinematicInitializer />
           </motion.div>
@@ -98,7 +107,7 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
             <DoomRunner />
           </motion.div>
@@ -111,9 +120,9 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            <TransitionSequence />
+            {quality === 'high' ? <HighPortal /> : <FastPortal />}
           </motion.div>
         )}
 
@@ -123,20 +132,13 @@ export function App() {
             key="phase-experience"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
-            <MultiverseWorldBackground />
-            <CharacterBackgroundDirector />
-            <CinematicNav
-              onNavigateChapter={(id) => scrollApiRef.current?.scrollToChapter(id)}
-            />
-            <main className="relative z-[5]">
-              <MultiverseJourney scrollApiRef={scrollApiRef} />
-            </main>
-            <AdminDashboard />
+            <Experience />
           </motion.div>
         )}
       </AnimatePresence>
+      </Suspense>
     </div>
   );
 }

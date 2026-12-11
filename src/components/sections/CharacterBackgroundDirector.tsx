@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CHAPTER_METADATA } from '@/data/defaultEventData';
 import { liveScrollProgressRef, useIncursionStore } from '@/store/useIncursionStore';
 import { ChapterId } from '@/types/hackathon';
-import { getCharacterImage } from '@/utils/characterImages';
+import { getCharacterImage, getCharacterImageSrcSet, preloadCharacterImage } from '@/utils/characterImages';
 
 const ART_LEFT_IDS = new Set<ChapterId>(['timeline', 'sponsors', 'faq']);
 
@@ -322,6 +322,12 @@ export function CharacterBackgroundDirector() {
   const activeChapter = useIncursionStore((s) => s.activeChapter);
   const theme = useIncursionStore((s) => s.theme);
   const reducedMotion = useIncursionStore((s) => s.reducedMotion);
+  const quality = useIncursionStore(s => s.quality);
+  const light = quality === 'low' || quality === 'balanced';
+  useEffect(() => {
+    const i = CHAPTER_METADATA.findIndex(c => c.id === activeChapter);
+    if (i >= 0 && i + 1 < CHAPTER_METADATA.length) preloadCharacterImage(CHAPTER_METADATA[i + 1].id);
+  }, [activeChapter]);
 
   useEffect(() => {
     let mouseX = 0;
@@ -350,7 +356,8 @@ export function CharacterBackgroundDirector() {
     let lastTime = performance.now();
 
     const animate = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      if (now - lastTime < (light ? 32 : 15) || document.hidden) { raf = requestAnimationFrame(animate); return; }
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
 
       const target = clamp(liveScrollProgressRef.current, 0, 1) * (totalChapters - 1);
@@ -411,7 +418,7 @@ export function CharacterBackgroundDirector() {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, light]);
 
   const currentMeta =
     CHAPTER_METADATA.find((c) => c.id === activeChapter) || CHAPTER_METADATA[0];
@@ -453,17 +460,17 @@ export function CharacterBackgroundDirector() {
           <motion.div
             key={currentMeta.id}
             initial={
-              reducedMotion
+              (reducedMotion || light)
                 ? { opacity: 0 }
                 : { opacity: 0, scale: 0.95, filter: 'blur(6px)' }
             }
             animate={
-              reducedMotion
+              (reducedMotion || light)
                 ? { opacity: 1 }
                 : { opacity: 1, scale: 1, filter: 'blur(0px)' }
             }
             exit={
-              reducedMotion
+              (reducedMotion || light)
                 ? { opacity: 0 }
                 : { opacity: 0, scale: 1.04, filter: 'blur(6px)' }
             }
@@ -510,6 +517,10 @@ export function CharacterBackgroundDirector() {
                 >
                   <img
                     src={characterImageUrl}
+                    srcSet={getCharacterImageSrcSet(currentMeta.id)}
+                    sizes="(max-width: 640px) 86vw, 480px"
+                    decoding="async"
+                    fetchPriority="high"
                     alt={currentMeta.character}
                     className="h-full w-full object-cover object-top transition-all duration-700"
                     style={{

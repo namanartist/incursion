@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
+import { useEffect, useMemo, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { DoomMask3D } from '@/components/three/DoomCharacter3D';
 import { soundEngine } from '@/audio/SoundEngine';
 import { useIncursionStore } from '@/store/useIncursionStore';
-import { fetchEventConfig } from '@/services/api';
+import { getCharacterImage, getCharacterImageSrcSet } from '@/utils/characterImages';
 
 const BOOT_MESSAGES = [
   'INITIALIZING MULTIVERSE',
@@ -16,85 +13,6 @@ const BOOT_MESSAGES = [
   'INCURSION READY',
 ];
 
-function InitializerStage({ progress }: { progress: number }) {
-  const spotRef = useRef<THREE.SpotLight>(null);
-  const ring1Ref = useRef<THREE.Mesh>(null);
-  const ring2Ref = useRef<THREE.Mesh>(null);
-  const camRef = useRef({ z: 4.9 });
-
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    const targetZ = 4.6 - (progress / 100) * 1.45;
-    camRef.current.z = THREE.MathUtils.lerp(camRef.current.z, targetZ, 0.05);
-    state.camera.position.set(
-      Math.sin(t * 0.45) * 0.25,
-      Math.cos(t * 0.35) * 0.1,
-      camRef.current.z
-    );
-    state.camera.lookAt(0, 0, 0);
-
-    if (spotRef.current) {
-      spotRef.current.position.x = Math.sin(t * 1.25) * 3.1;
-      spotRef.current.position.y = Math.cos(t * 0.7) * 1.3 + 0.8;
-      spotRef.current.intensity = 14 + (progress / 100) * 28;
-    }
-    if (ring1Ref.current) {
-      ring1Ref.current.rotation.z = t * 0.38;
-      ring1Ref.current.rotation.x = Math.sin(t * 0.3) * 0.2;
-    }
-    if (ring2Ref.current) {
-      ring2Ref.current.rotation.z = -t * 0.55;
-      ring2Ref.current.rotation.y = Math.cos(t * 0.25) * 0.25;
-    }
-  });
-
-  return (
-    <>
-      <color attach="background" args={['#020304']} />
-      <fog attach="fog" args={['#020304', 2.5, 9]} />
-      <ambientLight intensity={0.05 + (progress / 100) * 0.14} color="#0b3b24" />
-      <spotLight
-        ref={spotRef}
-        position={[2.5, 1.4, 3.2]}
-        angle={0.48}
-        penumbra={0.85}
-        intensity={18}
-        color="#18ff82"
-      />
-      <pointLight
-        position={[-2.2, -0.8, 2.5]}
-        intensity={1.5 + (progress / 100) * 3}
-        color="#c7d0d9"
-      />
-      <pointLight position={[0, 1.8, -1.6]} intensity={4} color="#0b5e36" />
-
-      <DoomMask3D revealProgress={progress / 100} />
-
-      {/* Rotating Dimensional Rings */}
-      <mesh ref={ring1Ref} position={[0, 0, -0.8]}>
-        <torusGeometry args={[1.9, 0.014, 16, 96]} />
-        <meshStandardMaterial
-          color="#18ff82"
-          emissive="#18ff82"
-          emissiveIntensity={1.5}
-          transparent
-          opacity={0.45 + (progress / 100) * 0.4}
-        />
-      </mesh>
-      <mesh ref={ring2Ref} position={[0, 0, -1.1]}>
-        <torusGeometry args={[2.4, 0.009, 12, 96]} />
-        <meshStandardMaterial
-          color="#b89b5e"
-          emissive="#b89b5e"
-          emissiveIntensity={0.8}
-          transparent
-          opacity={0.35 + (progress / 100) * 0.35}
-        />
-      </mesh>
-    </>
-  );
-}
-
 export function CinematicInitializer() {
   const [progress, setProgress] = useState(0);
   const [messageIdx, setMessageIdx] = useState(0);
@@ -102,8 +20,6 @@ export function CinematicInitializer() {
   const [exiting, setExiting] = useState(false);
 
   const setPhase = useIncursionStore((s) => s.setPhase);
-  const setEventConfig = useIncursionStore((s) => s.setEventConfig);
-  const webglSupported = useIncursionStore((s) => s.webglSupported);
   const audioMuted = useIncursionStore((s) => s.audioMuted);
   const setAudioMuted = useIncursionStore((s) => s.setAudioMuted);
   const reducedMotion = useIncursionStore((s) => s.reducedMotion);
@@ -123,20 +39,9 @@ export function CinematicInitializer() {
     let active = true;
     let current = 0;
 
-    // Real asset & config preloading steps
-    const runPreload = async () => {
-      try {
-        const config = await fetchEventConfig();
-        if (active) setEventConfig(config);
-      } catch {
-        // default config stays active
-      }
-    };
-    runPreload();
-
-    const stepMs = reducedMotion ? 160 : 48;
+    const stepMs = 40;
     const timer = window.setInterval(() => {
-      current = Math.min(100, current + (reducedMotion ? 8 : 2.1));
+      current = Math.min(100, current + (reducedMotion ? 20 : 6.25));
       if (!active) return;
       setProgress(Math.round(current));
 
@@ -161,7 +66,7 @@ export function CinematicInitializer() {
         setExiting(true);
         window.setTimeout(() => {
           if (active) setPhase('game');
-        }, reducedMotion ? 220 : 850);
+        }, reducedMotion ? 80 : 140);
       }
     }, stepMs);
 
@@ -169,7 +74,7 @@ export function CinematicInitializer() {
       active = false;
       window.clearInterval(timer);
     };
-  }, [reducedMotion, setEventConfig, setPhase]);
+  }, [reducedMotion, setPhase]);
 
   const handleAudioToggle = () => {
     soundEngine.unlock();
@@ -181,21 +86,15 @@ export function CinematicInitializer() {
   return (
     <div
       onClick={() => soundEngine.unlock()}
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#020304] text-[#f1f5f9] transition-opacity duration-700 select-none ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#020304] text-[#f1f5f9] transition-opacity duration-150 select-none ${
         exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* 3D Mechanical Mask Reveal */}
-      <div className="absolute inset-0">
-        {webglSupported ? (
-          <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0, 4.9], fov: 38 }}>
-            <InitializerStage progress={progress} />
-          </Canvas>
-        ) : (
-          <div className="flex h-full items-center justify-center bg-radial from-[#0a2e1d]/30 to-[#020304]">
-            <div className="h-56 w-56 rounded-full border border-[#18ff82]/40 animate-spin" />
-          </div>
-        )}
+      {/* Lightweight Doom portrait reveal; no WebGL or shader compilation on entry. */}
+      <div className="absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
+        <div className="inc-fast-ring" />
+        <div className="inc-fast-ring inc-fast-ring-inner" />
+        <img src={getCharacterImage('home')} srcSet={getCharacterImageSrcSet('home')} sizes="(max-width: 640px) 86vw, 480px" fetchPriority="high" decoding="async" alt="" className="inc-boot-portrait" />
       </div>
 
       {/* Subtle Scanning & Vignette Overlays */}

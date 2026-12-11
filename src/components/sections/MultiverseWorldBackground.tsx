@@ -33,6 +33,8 @@ export function MultiverseWorldBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const theme = useIncursionStore((s) => s.theme);
   const reducedMotion = useIncursionStore((s) => s.reducedMotion);
+  const quality = useIncursionStore(s => s.quality);
+  const lite = quality === 'low' || quality === 'balanced' || reducedMotion;
 
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -45,13 +47,13 @@ export function MultiverseWorldBackground() {
 
     let w = window.innerWidth;
     let h = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, lite ? 0.85 : 1.25);
     let journey = 0;
 
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, lite ? 0.85 : 1.25);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -65,20 +67,20 @@ export function MultiverseWorldBackground() {
       return seed / 4294967296;
     };
 
-    const stars = Array.from({ length: 310 }, () => [rnd(), rnd(), rnd(), rnd()]);
-    const sparks = Array.from({ length: 120 }, (_, i) => ({
+    const stars = Array.from({ length: lite ? 95 : 210 }, () => [rnd(), rnd(), rnd(), rnd()]);
+    const sparks = Array.from({ length: lite ? 30 : 75 }, (_, i) => ({
       x: (Math.sin(i * 12.989) * 0.5 + 0.5),
       y: (Math.sin(i * 78.233 + 3) * 0.5 + 0.5),
       d: ((i % 11) + 1) / 11,
     }));
-    const debris = Array.from({ length: 95 }, () => [
+    const debris = Array.from({ length: lite ? 28 : 65 }, () => [
       (rnd() - 0.5) * 1600,
       (rnd() - 0.5) * 900,
       rnd() * 4500 + 50,
       rnd() * 12 + 1,
       rnd(),
     ]);
-    const towers = Array.from({ length: 112 }, (_, i) => {
+    const towers = Array.from({ length: lite ? 40 : 85 }, (_, i) => {
       const side = i % 2 ? 1 : -1;
       return {
         z: 150 + Math.floor(i / 2) * 145 + rnd() * 70,
@@ -169,7 +171,8 @@ export function MultiverseWorldBackground() {
     let themeBlend = themeRef.current === 'multiverse' ? 1 : 0;
 
     const draw = (time: number) => {
-      const dt = Math.min(0.05, (time - lastTime) / 1000);
+      if (document.hidden || time - lastTime < (lite ? 40 : 24)) { raf = requestAnimationFrame(draw); return; }
+      const dt = Math.min(0.1, (time - lastTime) / 1000);
       lastTime = time;
 
       const target = clamp(liveScrollProgressRef.current, 0, 1) * (totalChapters - 1);
@@ -544,7 +547,7 @@ export function MultiverseWorldBackground() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, lite]);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">

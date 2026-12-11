@@ -162,12 +162,12 @@ export function DoomRunner() {
     if (!ctx) return;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.5);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (stateRef.current.stars.length === 0) {
-        stateRef.current.stars = Array.from({ length: 85 }, () => ({
+        stateRef.current.stars = Array.from({ length: window.innerWidth < 768 ? 42 : 70 }, () => ({
           x: Math.random() * window.innerWidth,
           y: Math.random() * (window.innerHeight * 0.72),
           r: 0.7 + Math.random() * 1.6,
@@ -758,7 +758,7 @@ export function DoomRunner() {
           }}
           className="flex items-center gap-2 border border-[#c7d0d9]/20 bg-[#050708]/75 px-3.5 py-2 font-mono text-[11px] tracking-[0.2em] text-[#94a3b8] hover:border-[#18ff82]/60 hover:text-[#18ff82] transition-colors"
         >
-          <span>SKIP TO MULTIVERSE</span>
+          <span>ENTER WEBSITE</span>
           <SkipForward className="h-3.5 w-3.5" />
         </button>
       </div>

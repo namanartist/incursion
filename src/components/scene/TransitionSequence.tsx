@@ -130,7 +130,7 @@ export function TransitionSequence() {
   const reducedMotion = useIncursionStore((s) => s.reducedMotion);
 
   useEffect(() => {
-    const duration = reducedMotion ? 700 : 3400;
+    const duration = reducedMotion ? 350 : 1400;
     const start = performance.now();
     let raf = 0;
 
@@ -157,7 +157,7 @@ export function TransitionSequence() {
   return (
     <div className="fixed inset-0 z-40 bg-[#040706]">
       {webglSupported ? (
-        <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.4, 6.4], fov: 46 }}>
+        <Canvas dpr={[1, 1.25]} camera={{ position: [0, 1.4, 6.4], fov: 46 }}>
           <Transition3DStage progress={progress} />
         </Canvas>
       ) : (

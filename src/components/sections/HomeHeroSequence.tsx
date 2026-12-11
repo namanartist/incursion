@@ -6,7 +6,7 @@ import { ChapterId } from '@/types/hackathon';
 import { downloadEventBrochure } from '@/utils/brochure';
 import { soundEngine } from '@/audio/SoundEngine';
 import { SovereignHeroPortrait } from '@/components/sections/SovereignHeroPortrait';
-import { getCharacterImage } from '@/utils/characterImages';
+import { getCharacterImage, getCharacterImageSrcSet } from '@/utils/characterImages';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,7 +66,7 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || window.matchMedia('(pointer: coarse)').matches) return;
     let raf = 0;
     let targetX = 0;
     let targetY = 0;
@@ -77,6 +77,7 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
       if (e.pointerType !== 'mouse') return;
       targetX = (e.clientX / window.innerWidth - 0.5) * 18;
       targetY = (e.clientY / window.innerHeight - 0.5) * 12;
+      if (!raf) raf = requestAnimationFrame(loop);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
 
@@ -87,7 +88,8 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
         heroVisualRef.current.style.setProperty('--parallax-x', `${curX.toFixed(2)}px`);
         heroVisualRef.current.style.setProperty('--parallax-y', `${curY.toFixed(2)}px`);
       }
-      raf = requestAnimationFrame(loop);
+      if (Math.abs(targetX - curX) + Math.abs(targetY - curY) > 0.1) raf = requestAnimationFrame(loop);
+      else raf = 0;
     };
     raf = requestAnimationFrame(loop);
 
@@ -178,6 +180,10 @@ export function HomeHeroSequence({ accent: _accent, onJumpChapter }: HomeHeroSeq
               {heroImageUrl ? (
                 <img
                   src={heroImageUrl}
+                  srcSet={getCharacterImageSrcSet('home')}
+                  sizes="(max-width: 640px) 86vw, 480px"
+                  fetchPriority="high"
+                  decoding="async"
                   alt="Doctor Doom — Sovereign Incursion Core"
                   className="h-full w-full object-cover object-top transition-all duration-700"
                   style={{

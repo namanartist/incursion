@@ -55,7 +55,7 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
       lerp: reducedMotion ? 1 : 0.085,
       smoothWheel: !reducedMotion,
       wheelMultiplier: 0.9,
-      syncTouch: !reducedMotion,
+      syncTouch: false,
     });
     lenisRef.current = lenis;
 
@@ -178,7 +178,7 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
           if (lenisRef.current) {
             lenisRef.current.scrollTo(target, {
               offset: -20,
-              duration: reducedMotion ? 0 : 1.35,
+              duration: reducedMotion ? 0 : 0.65,
               easing: (x) => 1 - Math.pow(1 - x, 4),
             });
           } else {
