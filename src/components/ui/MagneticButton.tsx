@@ -23,7 +23,7 @@ export function MagneticButton({
   const activeAccent = accentColor || (theme === 'doomsday' ? '#18ff82' : '#f59e0b');
 
   const handleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (reducedMotion || !btnRef.current) return;
+    if (e.pointerType !== 'mouse' || reducedMotion || !btnRef.current) return;
     const rect = btnRef.current.getBoundingClientRect();
     const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
     const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
@@ -41,12 +41,11 @@ export function MagneticButton({
     <button
       ref={btnRef}
       onPointerMove={handleMove}
-      onPointerEnter={() => soundEngine.playNavTick()}
+      onPointerEnter={e => {if(e.pointerType==='mouse')try{soundEngine.playNavTick();}catch{}}}
       onPointerLeave={() => setOffset({ x: 0, y: 0 })}
       onClick={(e) => {
-        soundEngine.unlock();
-        soundEngine.playNavTick();
         onClick?.(e);
+        try { soundEngine.unlock(); soundEngine.playNavTick(); } catch {}
       }}
       style={{
         transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,

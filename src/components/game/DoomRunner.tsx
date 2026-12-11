@@ -37,6 +37,7 @@ export function DoomRunner() {
   const [score, setScore] = useState(0);
   const [gameOverFreeze, setGameOverFreeze] = useState(false);
   const [started, setStarted] = useState(false);
+  const [renderFailed, setRenderFailed] = useState(false);
 
   const highScore = useIncursionStore((s) => s.highScore);
   const recordScore = useIncursionStore((s) => s.recordScore);
@@ -66,8 +67,9 @@ export function DoomRunner() {
   });
 
   const triggerJump = useCallback(() => {
-    soundEngine.unlock();
     const st = stateRef.current;
+    if (useIncursionStore.getState().phase !== 'game') return;
+    try { soundEngine.unlock(); } catch {}
     if (st.ended) return;
     if (!st.started) {
       st.started = true;
@@ -77,7 +79,7 @@ export function DoomRunner() {
       st.playerVy = -760;
       st.grounded = false;
       st.ducking = false;
-      soundEngine.playJump();
+      try { soundEngine.playJump(); } catch {}
       for (let i = 0; i < 12; i++) {
         st.particles.push({
           x: 132 + (Math.random() - 0.5) * 26,
@@ -130,9 +132,8 @@ export function DoomRunner() {
 
   const handleSkip = useCallback(() => {
     window.clearTimeout(crashTimer.current);
-    soundEngine.unlock();
-    soundEngine.playPortalSweep();
-    setPhase('transition');
+    setPhase('experience');
+    try { soundEngine.unlock(); soundEngine.playPortalSweep(); } catch {}
   }, [setPhase]);
 
   useEffect(() => {
@@ -163,8 +164,12 @@ export function DoomRunner() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) { setRenderFailed(true); return; }
 
+    const roundRect = (x:number,y:number,w:number,h:number,r:number) => {
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(x,y,w,h,r);
+      else ctx.rect(x,y,w,h);
+    };
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.5);
       canvas.width = window.innerWidth * dpr;
@@ -265,7 +270,7 @@ export function DoomRunner() {
 
       ctx.fillStyle = torsoGrad;
       ctx.beginPath();
-      ctx.roundRect(px - 13, topY + (ducking ? 10 : 18), 28, ducking ? 22 : 34, 5);
+      roundRect(px - 13, topY + (ducking ? 10 : 18), 28, ducking ? 22 : 34, 5);
       ctx.fill();
 
       // Emerald chest core & gold belt
@@ -308,7 +313,7 @@ export function DoomRunner() {
       maskGrad.addColorStop(1, '#334155');
       ctx.fillStyle = maskGrad;
       ctx.beginPath();
-      ctx.roundRect(headX - 4, headY - 9, 14, 18, 4);
+      roundRect(headX - 4, headY - 9, 14, 18, 4);
       ctx.fill();
 
       // Glowing visor slit
@@ -322,6 +327,8 @@ export function DoomRunner() {
     };
 
     const step = (now: number) => {
+      if (useIncursionStore.getState().phase !== 'game') return;
+      try {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -422,7 +429,7 @@ export function DoomRunner() {
             st.ended = true;
             st.crashTime = now;
             st.shake = 18;
-            soundEngine.playCollision();
+            try { soundEngine.playCollision(); } catch {}
             recordScore(st.score);
             setGameOverFreeze(true);
 
@@ -445,9 +452,10 @@ export function DoomRunner() {
             // Automatically initiate 10-step cinematic transition
             crashTimer.current = window.setTimeout(() => {
               if (useIncursionStore.getState().phase !== 'game') return;
-              soundEngine.playPortalSweep();
               setPhase('transition');
-            }, 900);
+              try { soundEngine.playPortalSweep(); } catch {}
+            }, 650);
+            break;
           }
         }
       } else {
@@ -634,6 +642,7 @@ export function DoomRunner() {
       ctx.restore();
 
       rafId = requestAnimationFrame(step);
+      } catch (error) { console.error('Doom Runner render:',error); setRenderFailed(true); }
     };
 
     rafId = requestAnimationFrame(step);
@@ -645,11 +654,12 @@ export function DoomRunner() {
   }, [recordScore, setPhase]);
 
   return (
-    <div className="fixed inset-0 z-40 overflow-hidden bg-[#050708] select-none">
+    <div className="inc-game fixed inset-0 z-40 overflow-hidden bg-[#050708] select-none"
+      onPointerDown={(e)=>{ if (!(e.target instanceof Element) || !e.target.closest('button')) triggerJump(); }}
+    >
       <canvas
         ref={canvasRef}
-        onPointerDown={() => triggerJump()}
-        className="block h-full w-full cursor-pointer"
+        className="block h-full w-full cursor-pointer touch-none"
       />
 
       {/* Top HUD — No Main Navigation Shown During Gameplay */}
@@ -676,7 +686,7 @@ export function DoomRunner() {
       </div>
 
       {/* Start Prompt */}
-      {!started && !gameOverFreeze && (
+      {!started && !gameOverFreeze && !renderFailed && (
         <div className="pointer-events-none fixed inset-0 flex items-center justify-center px-6">
           <div className="liquid-glass px-8 py-6 text-center max-w-md">
             <div className="font-mono text-[11px] tracking-[0.3em] text-[#18ff82]">
@@ -685,6 +695,7 @@ export function DoomRunner() {
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[0.14em] text-[#f1f5f9]">
               OUTRUN THE COLLAPSE
             </h2>
+            <button type="button" onClick={triggerJump} className="pointer-events-auto mt-4 border border-[#18ff82] bg-[#0a2518] px-5 py-3 font-mono text-xs text-[#f1f5f9]">TAP TO PLAY</button>
             <p className="mt-2 text-xs sm:text-sm text-[#cbd5e1]">
               Press <span className="font-mono text-[#18ff82]">SPACE / ↑</span> or tap to jump.
               Hold <span className="font-mono text-[#18ff82]">↓</span> to duck beneath aerial drones.
@@ -694,6 +705,7 @@ export function DoomRunner() {
         </div>
       )}
 
+      {renderFailed && <div className="absolute inset-0 z-20 grid place-items-center px-5"><div className="liquid-glass p-5 text-center"><p className="mb-3">Game renderer unavailable on this device.</p><button type="button" className="border border-[#18ff82] px-5 py-3" onClick={handleSkip}>ENTER WEBSITE</button></div></div>}
       {/* Impact Freeze Banner */}
       {gameOverFreeze && (
         <div className="pointer-events-none fixed inset-0 flex items-center justify-center bg-[#050708]/35 px-6">
@@ -710,36 +722,39 @@ export function DoomRunner() {
       )}
 
       {/* Mobile Touch Controls & Discreet Accessibility Skip */}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex items-end justify-between px-6 pb-6 sm:px-10">
-        <div className="flex items-center gap-3">
+      <div className="inc-game-controls pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between gap-2 px-3 pb-6 sm:px-10">
+        <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
             onPointerDown={(e) => {
               e.stopPropagation();
               triggerJump();
             }}
-            className="flex items-center gap-2 border border-[#c7d0d9]/25 bg-[#050708]/80 px-4 py-2.5 font-mono text-xs tracking-[0.18em] text-[#f1f5f9] active:border-[#18ff82]"
+            onClick={e=>{if(e.detail===0)triggerJump();}}
+            className="flex items-center gap-2 border border-[#c7d0d9]/25 bg-[#050708]/80 min-h-12 px-2.5 py-2.5 font-mono text-[10px] tracking-[0.08em] text-[#f1f5f9] active:border-[#18ff82]"
             aria-label="Jump"
           >
             <ArrowUp className="h-4 w-4 text-[#18ff82]" />
-            <span className="hidden sm:inline">JUMP</span>
+            <span>JUMP</span>
           </button>
           <button
             type="button"
             onPointerDown={(e) => {
               e.stopPropagation();
+              try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
               setDuck(true);
             }}
             onPointerUp={(e) => {
               e.stopPropagation();
               setDuck(false);
             }}
-            onPointerLeave={() => setDuck(false)}
-            className="flex items-center gap-2 border border-[#c7d0d9]/25 bg-[#050708]/80 px-4 py-2.5 font-mono text-xs tracking-[0.18em] text-[#f1f5f9] active:border-[#18ff82]"
+            onPointerCancel={() => setDuck(false)}
+            onLostPointerCapture={() => setDuck(false)}
+            className="flex items-center gap-2 border border-[#c7d0d9]/25 bg-[#050708]/80 min-h-12 px-2.5 py-2.5 font-mono text-[10px] tracking-[0.08em] text-[#f1f5f9] active:border-[#18ff82]"
             aria-label="Duck"
           >
             <ArrowDown className="h-4 w-4 text-[#b89b5e]" />
-            <span className="hidden sm:inline">DUCK</span>
+            <span>DUCK</span>
           </button>
           {started && !gameOverFreeze && (
             <button
@@ -762,7 +777,7 @@ export function DoomRunner() {
             e.stopPropagation();
             handleSkip();
           }}
-          className="flex items-center gap-2 border border-[#c7d0d9]/20 bg-[#050708]/75 px-3.5 py-2 font-mono text-[11px] tracking-[0.2em] text-[#94a3b8] hover:border-[#18ff82]/60 hover:text-[#18ff82] transition-colors"
+          className="pointer-events-auto flex min-h-12 items-center gap-2 border border-[#18ff82]/60 bg-[#0b2518] px-3.5 py-2 font-mono text-[11px] tracking-[0.2em] text-[#94a3b8] hover:border-[#18ff82]/60 hover:text-[#18ff82] transition-colors"
         >
           <span>ENTER WEBSITE</span>
           <SkipForward className="h-3.5 w-3.5" />

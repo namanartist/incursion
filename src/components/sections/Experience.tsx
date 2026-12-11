@@ -15,7 +15,7 @@ export function Experience() {
   const reducedMotion = useIncursionStore(s => s.reducedMotion);
   const scrollApiRef = useRef<{ scrollToChapter: (id: ChapterId) => void } | null>(null);
   return <>
-    {webglSupported && quality !== 'low' && !reducedMotion ? <GraphicsBoundary fallback={<MultiverseWorldBackground />}><Suspense fallback={<MultiverseWorldBackground />}><World3D /></Suspense></GraphicsBoundary> : <MultiverseWorldBackground />}
+    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">{webglSupported && quality !== 'low' && !reducedMotion ? <GraphicsBoundary fallback={<MultiverseWorldBackground />}><Suspense fallback={<MultiverseWorldBackground />}><World3D /></Suspense></GraphicsBoundary> : <MultiverseWorldBackground />}</div>
     <CharacterBackgroundDirector />
     <CinematicNav onNavigateChapter={id => scrollApiRef.current?.scrollToChapter(id)} />
     <main className="relative z-[5]"><MultiverseJourney scrollApiRef={scrollApiRef} /></main>

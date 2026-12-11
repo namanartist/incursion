@@ -70,7 +70,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
       >
         <nav
           aria-label="Primary Multiverse Navigation"
-          className="liquid-glass mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 will-change-transform"
+          className="liquid-glass mx-auto flex max-w-7xl items-center justify-between px-2 py-2.5 sm:px-6"
         >
           {/* Left: Brand & Active Character Realm */}
           <div className="flex items-center gap-4">
@@ -104,7 +104,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
                     key={id}
                     type="button"
                     onClick={() => {
-                      soundEngine.playNavTick();
+                      try { soundEngine.playNavTick(); } catch {}
                       onNavigateChapter(id);
                     }}
                     className={`relative px-3 py-1.5 font-hud text-[11px] tracking-[0.2em] uppercase transition-colors ${
@@ -126,7 +126,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
           </div>
 
           {/* Right: Audio, Settings, Menu, Register CTA */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               data-audio-control
@@ -149,11 +149,11 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
             <button
               type="button"
               onClick={() => {
-                soundEngine.playNavTick();
+                try { soundEngine.playNavTick(); } catch {}
                 onNavigateChapter('register');
               }}
               style={{ backgroundColor: accent }}
-              className="px-3.5 py-1.5 font-hud text-[11px] font-bold tracking-[0.2em] text-[#050708] uppercase hover:brightness-110 transition-transform duration-200"
+              className="hidden sm:block px-3.5 py-1.5 font-hud text-[11px] font-bold tracking-[0.2em] text-[#050708] uppercase hover:brightness-110 transition-transform duration-200"
             >
               REGISTER
             </button>
@@ -161,7 +161,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
             <button
               type="button"
               onClick={() => {
-                soundEngine.playNavTick();
+                try { soundEngine.playNavTick(); } catch {}
                 setMenuOpen(!menuOpen);
               }}
               aria-label="Open Multiverse Menu"
@@ -285,7 +285,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
               key={chap.id}
               type="button"
               onClick={() => {
-                soundEngine.playNavTick();
+                try { soundEngine.playNavTick(); } catch {}
                 onNavigateChapter(chap.id);
               }}
               className="group flex items-center gap-2.5 py-0.5 focus:outline-none"
@@ -320,7 +320,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#040607]/95 backdrop-blur-2xl px-6 py-8 sm:px-12"
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#040607]/95 backdrop-blur-2xl px-6 py-8 sm:px-12"
           >
             <div className="flex items-center justify-between">
               <div className="font-mono text-xs tracking-[0.3em] text-[#18ff82]">
@@ -336,7 +336,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
               </button>
             </div>
 
-            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 my-6 overflow-y-auto max-h-[72vh] pr-1">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 my-6 overflow-y-auto overscroll-contain touch-pan-y max-h-[72vh] pr-1">
               {FULL_MENU_ITEMS.map((item, idx) => {
                 const isActive = activeChapter === item.id;
                 return (
@@ -344,7 +344,7 @@ export function CinematicNav({ onNavigateChapter }: CinematicNavProps) {
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      soundEngine.playNavTick();
+                      try { soundEngine.playNavTick(); } catch {}
                       setMenuOpen(false);
                       onNavigateChapter(item.id);
                     }}

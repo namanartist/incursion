@@ -51,7 +51,8 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
 
   useEffect(() => {
     // Initialize Lenis smooth scroll with silky lerp + GSAP ScrollTrigger camera sync
-    const lenis = new Lenis({
+    const nativeTouch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    const lenis = nativeTouch ? null : new Lenis({
       lerp: reducedMotion ? 1 : 0.085,
       smoothWheel: !reducedMotion,
       wheelMultiplier: 0.9,
@@ -59,11 +60,11 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
     });
     lenisRef.current = lenis;
 
-    lenis.on('scroll', ScrollTrigger.update);
+    lenis?.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => {
-      lenis.raf(time * 1000);
+      lenis?.raf(time * 1000);
     };
-    gsap.ticker.add(tick);
+    if (lenis) gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
@@ -126,7 +127,7 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
           onEnterBack: () => setActiveChapter(chap.id),
         });
 
-        if (!reducedMotion) {
+        if (!reducedMotion && !nativeTouch) {
           const revealTargets = el.querySelectorAll('[data-reveal]');
           if (revealTargets.length > 0) {
             gsap.fromTo(
@@ -182,7 +183,7 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
               easing: (x) => 1 - Math.pow(1 - x, 4),
             });
           } else {
-            target.scrollIntoView({ behavior: 'smooth' });
+            target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block:'start' });
           }
         }
       },
@@ -191,7 +192,7 @@ export function MultiverseJourney({ scrollApiRef }: MultiverseJourneyProps) {
     return () => {
       ctx.revert();
       gsap.ticker.remove(tick);
-      lenis.destroy();
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, [reducedMotion, scrollApiRef, setActiveChapter, setAdminOpen, setScrollProgress]);

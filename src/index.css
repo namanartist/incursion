@@ -199,3 +199,15 @@ body {
 .inc-global-audio[data-phase="game"] { right:50%; transform:translateX(50%); bottom: max(72px,calc(env(safe-area-inset-bottom) + 62px)); }
 
 @media(max-width:640px){ .inc-global-audio[data-phase="experience"] { bottom:max(8px,env(safe-area-inset-bottom)); right:8px; font-size:9px; padding:7px 9px; } }
+
+/* Touch interactions must never depend on hover or an outgoing scene. */
+.inc-phase { position:relative; min-height:100svh; }
+.inc-game { touch-action:none; }
+.inc-game-controls { padding-bottom:max(16px,env(safe-area-inset-bottom)); }
+.inc-game button { touch-action:manipulation; }
+[data-incursion-phase="experience"] { touch-action:pan-y pinch-zoom; }
+[data-incursion-phase="experience"] main { touch-action:pan-y pinch-zoom; }
+[data-incursion-phase="experience"] button,[data-incursion-phase="experience"] a { touch-action:manipulation; }
+[data-incursion-phase="experience"] canvas { pointer-events:none !important; }
+[data-incursion-phase="experience"] section { scroll-margin-top:80px; }
+@media(pointer:coarse){ .inc-phase .liquid-glass { transform:none !important; } }

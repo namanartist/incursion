@@ -22,7 +22,7 @@ export function HoloPanel({
   const glow = accent || (theme === 'doomsday' ? '#18ff82' : '#b89b5e');
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || disableTilt) return;
+    if (e.pointerType !== 'mouse' || reducedMotion || disableTilt) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;

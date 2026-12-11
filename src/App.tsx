@@ -1,13 +1,11 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { soundEngine } from '@/audio/SoundEngine';
-import { AnimatePresence, motion } from 'framer-motion';
+import { DoomRunner } from '@/components/game/DoomRunner';
 import { CinematicInitializer } from '@/components/initializer/CinematicInitializer';
 import { CustomReticle } from '@/components/ui/CustomReticle';
 import { useIncursionStore } from '@/store/useIncursionStore';
 import { preloadCharacterImage } from '@/utils/characterImages';
-const loadGame = () => import('@/components/game/DoomRunner');
 const loadExperience = () => import('@/components/sections/Experience');
-const DoomRunner = lazy(() => loadGame().then(m => ({ default: m.DoomRunner })));
 const Experience = lazy(() => loadExperience().then(m => ({ default: m.Experience })));
 const HighPortal = lazy(() => import('@/components/scene/TransitionSequence').then(m => ({ default: m.TransitionSequence })));
 import { FastPortal } from '@/components/scene/FastPortal';
@@ -33,7 +31,7 @@ export function App() {
       useIncursionStore.getState().setQuality('balanced');
     }
     preloadCharacterImage('home', 'high');
-    void loadGame().catch(() => {});
+    if (new URLSearchParams(window.location.search).get('enter') === '1') useIncursionStore.getState().setPhase('experience');
     let active = true;
     void import('@/services/api').then(m => m.fetchEventConfig()).then(cfg => {
       if (active) setEventConfig(cfg);
@@ -58,13 +56,14 @@ export function App() {
   }, [quality === 'low', setWebglSupported]);
 
   useEffect(() => {
-    soundEngine.setPhase(phase);
+    try { soundEngine.setPhase(phase); } catch {}
+    if (phase !== 'experience') window.scrollTo(0,0);
   }, [phase]);
 
   useEffect(() => {
     const activate = (event?: Event) => {
       if (event?.target instanceof Element && event.target.closest('[data-audio-control]')) return;
-      if (!useIncursionStore.getState().audioMuted) soundEngine.unlock();
+      if (!useIncursionStore.getState().audioMuted) { try { soundEngine.unlock(); } catch {} }
     };
     window.addEventListener('pointerup', activate);
     window.addEventListener('touchend', activate, { passive: true });
@@ -84,7 +83,7 @@ export function App() {
   }, []);
 
   return (
-    <div data-incursion-theme={theme} className="relative isolate min-h-screen bg-[#050708] text-[#f1f5f9]">
+    <div data-incursion-phase={phase} data-incursion-theme={theme} className="relative isolate min-h-screen bg-[#050708] text-[#f1f5f9]">
       <CustomReticle />
       <GlobalSoundControl />
 
@@ -105,60 +104,14 @@ export function App() {
       )}
 
       <AppErrorBoundary>
-      <Suspense fallback={<div className="inc-fast-loading" role="status">ENTERING INCURSION</div>}>
-      <AnimatePresence mode="sync">
-        {/* Phase 1: Full-Screen Cinematic System Initializer (Nav Hidden) */}
-        {phase === 'initializing' && (
-          <motion.div
-            key="phase-init"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <CinematicInitializer />
-          </motion.div>
-        )}
-
-        {/* Phase 2: Mandatory Game-First Entry Experience (Nav Hidden) */}
-        {phase === 'game' && (
-          <motion.div
-            key="phase-game"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <DoomRunner />
-          </motion.div>
-        )}
-
-        {/* Phase 3: 10-Step Seamless Dimensional Portal Transition */}
-        {phase === 'transition' && (
-          <motion.div
-            key="phase-transition"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {webglSupported && quality !== 'low' && !reducedMotion ? <GraphicsBoundary fallback={<FastPortal />}><Suspense fallback={<div className="inc-fast-portal fixed inset-0 z-40" />}><HighPortal /></Suspense></GraphicsBoundary> : <FastPortal />}
-          </motion.div>
-        )}
-
-        {/* Phase 4: Main Multiverse Experience */}
-        {phase === 'experience' && (
-          <motion.div
-            key="phase-experience"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Experience />
-          </motion.div>
-        )}
-      </AnimatePresence>
-      </Suspense>
+        <Suspense fallback={<div className="inc-fast-loading" role="status">ENTERING INCURSION</div>}>
+          {phase === 'initializing' && <div key="init" className="inc-phase"><CinematicInitializer /></div>}
+          {phase === 'game' && <div key="game" className="inc-phase"><DoomRunner /></div>}
+          {phase === 'transition' && <div key="portal" className="inc-phase">
+            {webglSupported && quality !== 'low' && !reducedMotion ? <GraphicsBoundary fallback={<FastPortal />}><Suspense fallback={<FastPortal />}><HighPortal /></Suspense></GraphicsBoundary> : <FastPortal />}
+          </div>}
+          {phase === 'experience' && <div key="experience" className="inc-phase"><Experience /></div>}
+        </Suspense>
       </AppErrorBoundary>
     </div>
   );
