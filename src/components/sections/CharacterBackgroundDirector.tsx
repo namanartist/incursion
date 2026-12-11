@@ -69,8 +69,8 @@ function CharacterArtwork({
       {id === 'about' && (
         <g filter={`url(#shadow-${id})`}>
           {/* Astral Cloak High Collar */}
-          <path d="M210 510 L265 260 L335 305 L400 280 L465 305 L535 260 L590 510 L650 820 H150 Z" fill={isDoomsday ? '#102e1f' : '#7f1d1d'} stroke={glow} strokeWidth="2" />
-          <path d="M275 495 L400 570 L525 495 L555 820 H245 Z" fill={isDoomsday ? '#091f14' : '#1e1b4b'} stroke={sub} strokeWidth="2" />
+          <path d="M210 510 L265 260 L335 305 L400 280 L465 305 L535 260 L590 510 L650 820 H150 Z" fill="#7f1d1d" stroke={glow} strokeWidth="2" />
+          <path d="M275 495 L400 570 L525 495 L555 820 H245 Z" fill="#1e1b4b" stroke={sub} strokeWidth="2" />
           {/* Head & Mystic Beard Silhouette */}
           <path d="M350 265 Q400 185 450 265 L455 370 Q400 430 345 370 Z" fill="url(#metal-about)" stroke="#94a3b8" strokeWidth="2" />
           <path d="M342 260 Q400 215 458 260 L446 290 Q400 268 354 290 Z" fill="#0f172a" />
@@ -97,7 +97,7 @@ function CharacterArtwork({
       {id === 'tracks' && (
         <g filter={`url(#shadow-${id})`}>
           {/* Armored Shoulders & Chest */}
-          <path d="M165 560 L265 440 L535 440 L635 560 L660 820 H140 Z" fill={isDoomsday ? '#182b22' : '#7f1d1d'} stroke={sub} strokeWidth="2.5" />
+          <path d="M165 560 L265 440 L535 440 L635 560 L660 820 H140 Z" fill="#7f1d1d" stroke={sub} strokeWidth="2.5" />
           <path d="M275 455 L400 520 L525 455 L505 740 L400 790 L295 740 Z" fill={`url(#armor-${id})`} stroke={glow} strokeWidth="2" />
           {/* Arc Reactor */}
           <g transform="translate(400 585)" filter={`url(#glow-${id})`}>
@@ -106,9 +106,9 @@ function CharacterArtwork({
             <circle r="16" fill={glow} />
           </g>
           {/* Iconic Faceted Helmet */}
-          <path d="M335 205 L400 175 L465 205 L485 305 L455 415 L400 445 L345 415 L315 305 Z" fill={isDoomsday ? '#334155' : '#991b1b'} stroke={sub} strokeWidth="2.5" />
+          <path d="M335 205 L400 175 L465 205 L485 305 L455 415 L400 445 L345 415 L315 305 Z" fill="#991b1b" stroke={sub} strokeWidth="2.5" />
           {/* Gold Faceplate */}
-          <path d="M352 225 L400 205 L448 225 L458 310 L438 395 L400 422 L362 395 L342 310 Z" fill={isDoomsday ? 'url(#metal-tracks)' : '#eab308'} stroke="#fef08a" strokeWidth="2" />
+          <path d="M352 225 L400 205 L448 225 L458 310 L438 395 L400 422 L362 395 L342 310 Z" fill="#eab308" stroke="#fef08a" strokeWidth="2" />
           {/* Glowing Eyes */}
           <g fill={glow} filter={`url(#glow-${id})`}>
             <polygon points="355,295 390,305 385,317 358,312" />
@@ -128,8 +128,8 @@ function CharacterArtwork({
           <path d="M175 530 L280 435 L520 435 L625 530 L660 820 H140 Z" fill="#062e1e" stroke={sub} strokeWidth="2.5" />
           <path d="M300 440 L400 590 L500 440 L470 820 H330 Z" fill="#0f172a" stroke={glow} strokeWidth="2" />
           {/* Curved Gold Horns */}
-          <path d="M355 245 Q275 180 245 75 Q295 140 375 215 Z" fill={isDoomsday ? '#b89b5e' : '#eab308'} stroke="#fef08a" strokeWidth="2" />
-          <path d="M445 245 Q525 180 555 75 Q505 140 425 215 Z" fill={isDoomsday ? '#b89b5e' : '#eab308'} stroke="#fef08a" strokeWidth="2" />
+          <path d="M355 245 Q275 180 245 75 Q295 140 375 215 Z" fill="#eab308" stroke="#fef08a" strokeWidth="2" />
+          <path d="M445 245 Q525 180 555 75 Q505 140 425 215 Z" fill="#eab308" stroke="#fef08a" strokeWidth="2" />
           {/* Crown & Visage */}
           <path d="M350 230 L400 205 L450 230 L452 385 L400 435 L348 385 Z" fill="url(#metal-timeline)" stroke={sub} strokeWidth="2" />
           <path d="M348 232 L400 250 L452 232 L442 275 L400 265 L358 275 Z" fill="#b89b5e" />
@@ -171,10 +171,10 @@ function CharacterArtwork({
         <g filter={`url(#shadow-${id})`}>
           {/* Iconic Concentric Aegis Shield Behind Back */}
           <g transform="translate(400 500)">
-            <circle r="215" fill={isDoomsday ? '#0d261a' : '#b91c1c'} stroke="#e2e8f0" strokeWidth="3" />
-            <circle r="168" fill={isDoomsday ? '#143827' : '#e2e8f0'} />
-            <circle r="122" fill={isDoomsday ? '#091f14' : '#b91c1c'} />
-            <circle r="78" fill={isDoomsday ? '#0b462b' : '#1d4ed8'} stroke={glow} strokeWidth="2" />
+            <circle r="215" fill="#b91c1c" stroke="#e2e8f0" strokeWidth="3" />
+            <circle r="168" fill="#e2e8f0" />
+            <circle r="122" fill="#b91c1c" />
+            <circle r="78" fill="#1d4ed8" stroke={glow} strokeWidth="2" />
             <polygon
               points="0,-58 14,-18 56,-18 22,7 35,48 0,23 -35,48 -22,7 -56,-18 -14,-18"
               fill={glow}
@@ -182,8 +182,8 @@ function CharacterArtwork({
             />
           </g>
           {/* Armored Torso & Winged Helmet */}
-          <path d="M225 585 L300 465 L500 465 L575 585 L600 820 H200 Z" fill={isDoomsday ? '#0f291d' : '#1e3a8a'} stroke="#e2e8f0" strokeWidth="2" />
-          <path d="M342 225 Q400 180 458 225 L458 375 L400 425 L342 375 Z" fill={isDoomsday ? '#1e293b' : '#1d4ed8'} stroke="#cbd5e1" strokeWidth="2" />
+          <path d="M225 585 L300 465 L500 465 L575 585 L600 820 H200 Z" fill="#1e3a8a" stroke="#e2e8f0" strokeWidth="2" />
+          <path d="M342 225 Q400 180 458 225 L458 375 L400 425 L342 375 Z" fill="#1d4ed8" stroke="#cbd5e1" strokeWidth="2" />
           {/* Wing Accents & Sentinel Crest */}
           <path d="M342 260 L302 230 L330 275 M458 260 L498 230 L470 275" fill="none" stroke="#f1f5f9" strokeWidth="3" />
           <path d="M352 330 L448 330 L435 405 L400 428 L365 405 Z" fill="url(#metal-rules)" />
@@ -194,7 +194,7 @@ function CharacterArtwork({
       {id === 'mentors' && (
         <g filter={`url(#shadow-${id})`}>
           {/* Crimson Coat & Silhouette */}
-          <path d="M185 555 L285 435 L515 435 L615 555 L655 820 H145 Z" fill={isDoomsday ? '#0c2419' : '#4c0519'} stroke={glow} strokeWidth="2" />
+          <path d="M185 555 L285 435 L515 435 L615 555 L655 820 H145 Z" fill="#4c0519" stroke={glow} strokeWidth="2" />
           {/* Scarlet Tiara Crown */}
           <path d="M325 265 L350 165 L380 225 L400 135 L420 225 L450 165 L475 265 L445 290 L400 265 L355 290 Z" fill={glow} filter={`url(#glow-${id})`} />
           {/* Visage */}
@@ -243,7 +243,7 @@ function CharacterArtwork({
       {id === 'sponsors' && (
         <g filter={`url(#shadow-${id})`}>
           {/* Crimson / Stormforge Cloak & Armor Disks */}
-          <path d="M170 535 L275 430 L525 430 L630 535 L665 820 H135 Z" fill={isDoomsday ? '#0c261b' : '#7f1d1d'} stroke={sub} strokeWidth="2" />
+          <path d="M170 535 L275 430 L525 430 L630 535 L665 820 H135 Z" fill="#7f1d1d" stroke={sub} strokeWidth="2" />
           <path d="M265 445 H535 L515 820 H285 Z" fill="#1e293b" stroke="#94a3b8" strokeWidth="2" />
           {[330, 470].map((cx) => (
             <g key={cx}>
@@ -269,8 +269,8 @@ function CharacterArtwork({
       {id === 'faq' && (
         <g filter={`url(#shadow-${id})`}>
           {/* Solar Cape & Synthezoid Shoulders */}
-          <path d="M190 545 L290 435 L510 435 L610 545 L645 820 H155 Z" fill={isDoomsday ? '#0b2b1d' : '#b45309'} stroke={glow} strokeWidth="2" />
-          <path d="M295 445 L400 545 L505 445 L495 820 H305 Z" fill={isDoomsday ? '#10211a' : '#3b0764'} stroke={sub} strokeWidth="2" />
+          <path d="M190 545 L290 435 L510 435 L610 545 L645 820 H155 Z" fill="#b45309" stroke={glow} strokeWidth="2" />
+          <path d="M295 445 L400 545 L505 445 L495 820 H305 Z" fill="#3b0764" stroke={sub} strokeWidth="2" />
           {/* Synthezoid Head */}
           <path d="M344 245 Q400 185 456 245 L452 385 L400 435 L348 385 Z" fill={`url(#armor-${id})`} stroke={glow} strokeWidth="2" />
           {/* Solar Mind Forehead Crystal */}
@@ -290,8 +290,8 @@ function CharacterArtwork({
       {id === 'register' && (
         <g filter={`url(#shadow-${id})`}>
           {/* Cosmic Armor Shoulders & Sash */}
-          <path d="M185 550 L285 440 L515 440 L615 550 L650 820 H150 Z" fill={isDoomsday ? '#0a291b' : '#1e3a8a'} stroke={glow} strokeWidth="2" />
-          <path d="M295 455 L400 520 L505 455 L495 820 H305 Z" fill={isDoomsday ? '#142e23' : '#991b1b'} />
+          <path d="M185 550 L285 440 L515 440 L615 550 L650 820 H150 Z" fill="#1e3a8a" stroke={glow} strokeWidth="2" />
+          <path d="M295 455 L400 520 L505 455 L495 820 H305 Z" fill="#991b1b" />
           {/* Hala 8-Pointed Starburst Emblem */}
           <polygon
             points="400,515 414,556 456,556 422,580 435,622 400,596 365,622 378,580 344,556 386,556"

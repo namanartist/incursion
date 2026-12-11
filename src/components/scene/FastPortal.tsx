@@ -15,7 +15,7 @@ export function FastPortal({preloadExperience}:{preloadExperience:()=>Promise<un
  const [destinationReady,setDestinationReady]=useState(false);
  const [destinationError,setDestinationError]=useState(false);
  const [allow3D,setAllow3D]=useState(true);
- const readyRef=useRef(false),finished=useRef(false);
+ const readyRef=useRef(false),finished=useRef(false),progressRef=useRef(0);
  const markReady=useCallback(()=>{readyRef.current=true;setReady(true);},[]);
  const complete=useCallback(()=>{
    if(finished.current||useIncursionStore.getState().phase!=='transition')return;
@@ -36,10 +36,11 @@ export function FastPortal({preloadExperience}:{preloadExperience:()=>Promise<un
      if(!started){
        if(!can3D||readyRef.current||now-boot>=1050){
          if(can3D&&!readyRef.current)setAllow3D(false);
-         started=now;
+         started=now-progressRef.current*duration;
        }else{frame=requestAnimationFrame(tick);return;}
      }
-     setProgress(Math.min(1,(now-started)/duration));
+     progressRef.current=Math.min(1,(now-started)/duration);
+     setProgress(progressRef.current);
      if(now-started<duration)frame=requestAnimationFrame(tick);
    };
    frame=requestAnimationFrame(tick);

@@ -172,7 +172,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
       rimLightRef.current.position.set(camPos.x - 4, camPos.y + 2, camPos.z - 8);
     }
     if (fogRef.current) {
-      const baseFog = theme === 'doomsday' ? new THREE.Color('#050907') : new THREE.Color('#070710');
+      const baseFog = new THREE.Color('#050709');
       fogRef.current.color.lerpColors(baseFog, activePrimary.clone().multiplyScalar(0.14), 0.45);
     }
 
@@ -417,17 +417,7 @@ function MultiverseWorld({ mouseRef }: { mouseRef: React.MutableRefObject<{ x: n
           <mesh key={r}>
             <torusGeometry args={[r, 0.09, 16, 64]} />
             <meshStandardMaterial
-              color={
-                theme === 'doomsday'
-                  ? i % 2 === 0
-                    ? '#c7d0d9'
-                    : '#18ff82'
-                  : i === 1
-                  ? '#e2e8f0'
-                  : i === 0
-                  ? '#3b82f6'
-                  : '#e11d48'
-              }
+              color={i===1?'#e2e8f0':i===0?CHAPTER_METADATA[5].multiverseAccent:CHAPTER_METADATA[5].multiverseSecondary}
               metalness={0.92}
               roughness={0.2}
             />
